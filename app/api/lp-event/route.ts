@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { formatIsoWeekKey } from "../../../lib/ab/iso-week";
+import { LP_IDS } from "../../service/products/_lp/config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -6,6 +8,18 @@ export const dynamic = "force-dynamic";
 const ALLOWED_VARIANTS = ["A", "B"] as const;
 const ALLOWED_TYPES = ["impression", "click"] as const;
 const ALLOWED_STORES = ["appstore", "googleplay"] as const;
+
+// 検証用LP（app/service/products/_lp）のイベント。A/B のイベントとは lp の有無で見分ける
+const ALLOWED_VALIDATION_TYPES = ["view", "cta_click", "form_start", "submit"] as const;
+const ALLOWED_CTA_POSITIONS = ["header", "hero", "solution", "pricing", "band", "sticky"] as const;
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"] as const;
+
+/** utm など任意文字列は、長さと制御文字を落としてから外部に流す */
+function cleanText(value: unknown, max: number): string {
+  if (value == null) return "";
+  // eslint-disable-next-line no-control-regex
+  return String(value).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max);
+}
 
 export async function POST(req: NextRequest) {
   const endpoint = process.env.LP_EVENT_ENDPOINT_URL;
@@ -22,6 +36,11 @@ export async function POST(req: NextRequest) {
     body = JSON.parse(await req.text());
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  // 検証用LPのイベント（A/B のイベントには lp が無いので、既存の処理には影響しない）
+  if (body.lp !== undefined) {
+    return forwardValidationEvent(endpoint, token, body);
   }
 
   // 受け取った値はそのまま外部に流さず、許可値と照合する（contact/route.ts と同じ方針）
@@ -67,6 +86,60 @@ export async function POST(req: NextRequest) {
     }
   } catch (e) {
     // 計測の失敗はユーザーに影響させない
+    console.error("[lp-event] forward failed:", e);
+  }
+
+  return new NextResponse(null, { status: 204 });
+}
+
+async function forwardValidationEvent(
+  endpoint: string,
+  token: string,
+  body: Record<string, unknown>,
+): Promise<NextResponse> {
+  const lp = String(body.lp ?? "");
+  const type = String(body.type ?? "");
+  if (!(LP_IDS as readonly string[]).includes(lp)) {
+    return NextResponse.json({ error: "Invalid lp" }, { status: 400 });
+  }
+  if (!(ALLOWED_VALIDATION_TYPES as readonly string[]).includes(type)) {
+    return NextResponse.json({ error: "Invalid type" }, { status: 400 });
+  }
+  const rawCta = body.cta == null ? "" : String(body.cta);
+  const cta =
+    type === "cta_click" && (ALLOWED_CTA_POSITIONS as readonly string[]).includes(rawCta) ? rawCta : "";
+  if (type === "cta_click" && !cta) {
+    return NextResponse.json({ error: "Invalid cta" }, { status: 400 });
+  }
+
+  const utm: Record<string, string> = {};
+  for (const key of UTM_KEYS) utm[key] = cleanText(body[key], 100);
+
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      redirect: "follow",
+      body: JSON.stringify({
+        token,
+        event: {
+          // 既存の列（isoWeek / variant / type / store / path / referrer / device）に合わせて送る。
+          // variant を "lp:{id}" にして、A/B の "A" / "B" と混ざらないようにする
+          isoWeek: formatIsoWeekKey(),
+          variant: `lp:${lp}`,
+          type,
+          store: cta || "―",
+          path: cleanText(body.path, 200),
+          referrer: cleanText(body.referrer, 300),
+          device: body.device === "mobile" ? "mobile" : "desktop",
+          ...utm,
+        },
+      }),
+    });
+    if (!res.ok) {
+      console.error("[lp-event] GAS responded", res.status);
+    }
+  } catch (e) {
     console.error("[lp-event] forward failed:", e);
   }
 

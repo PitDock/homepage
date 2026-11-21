@@ -1,0 +1,509 @@
+/*
+ * LP-C /service/products/attendance ― 「余白のあるタイムカード」（design-spec.md §18.10）
+ * 余白の大きいミニマル。白い紙・黒いインク・赤い打刻印（朱）。大きな等幅の時刻が主役。
+ * 朱は装飾（印影）と一部の文字だけに使い、ボタンは黒にする（エラー色と混ざらないよう、エラーは必ずアイコン+文言を伴う）。
+ */
+
+.root {
+  --lx-bg: #ffffff;
+  --lx-bg-alt: #f6f6f6;
+  --lx-surface: #ffffff;
+  --lx-line: #d9d9d9;
+  --lx-line-strong: #767676;
+  --lx-text: #111111;
+  --lx-text-sub: #333333;
+  --lx-text-muted: #5c5c5c;
+  --lx-primary: #111111;
+  --lx-on-primary: #ffffff;
+  --lx-primary-hover: #333333;
+  --lx-link: #111111;
+  --lx-accent-text: #c73a12;
+  --lx-soft: #f6f6f6;
+  --lx-band-bg: #111111;
+  --lx-on-band: #ffffff;
+  --lx-on-band-sub: #d0d0d0;
+  --lx-band-btn-bg: #ffffff;
+  --lx-band-btn-text: #111111;
+  --lx-focus: #c73a12;
+  --lx-focus-on-dark: #ffffff;
+  --lx-focus-ring: rgba(199, 58, 18, 0.28);
+  --lx-error: #c62828;
+  --lx-error-bg: #fdecec;
+
+  --deco-vermilion: #c73a12;
+  --deco-ink: #111111;
+  --deco-paper: #f6f6f6;
+
+  --lx-radius-sm: 4px;
+  --lx-radius-md: 8px;
+  --lx-radius-lg: 8px;
+  --lx-border-w: 1px;
+
+  --lx-font-head: var(--font-plex-jp), "IBM Plex Sans JP", "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+  --lx-font-body: var(--font-plex-jp), "IBM Plex Sans JP", "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+  --lx-font-num: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --lx-h1: clamp(24px, calc(2vw + 14px), 40px);
+  --lx-h2: clamp(24px, calc(2vw + 14px), 36px);
+  --lx-price: 34px;
+  --lx-band-h: 26px;
+  --lx-visual-w: 400px;
+
+  /* ボタン: 黒の長方形 */
+  --lx-btn-radius: 8px;
+  --lx-btn-border: 0 solid transparent;
+  --lx-btn-shadow: none;
+  --lx-btn-active-shadow: none;
+  --lx-btn-active-move: none;
+
+  /* ヘッダー・フッター（白） */
+  --lx-header-bg: #ffffff;
+  --lx-header-text: #111111;
+  --lx-header-sub: #5c5c5c;
+  --lx-header-border: 1px solid #111111;
+  --lx-footer-bg: #ffffff;
+  --lx-footer-text: #111111;
+  --lx-footer-sub: #5c5c5c;
+  --lx-footer-link: #111111;
+  --lx-footer-border: 1px solid #111111;
+
+  /* フォーム */
+  --lx-form-radius: 8px;
+  --lx-form-border: 1px solid #111111;
+  --lx-input-radius: 4px;
+  --lx-input-border-w: 1px;
+  --lx-chip-radius: 4px;
+  --lx-chip-border-w: 1px;
+  --lx-chip-on-bg: #111111;
+  --lx-chip-on-text: #ffffff;
+  --lx-chip-on-border: #111111;
+  --lx-chip-mark-bg: #ffffff;
+  --lx-chip-mark-fg: #111111;
+
+  /* 追従CTA */
+  --lx-sticky-bg: #ffffff;
+  --lx-sticky-border: 1px solid #111111;
+
+  /* CTA帯: 全幅の黒 */
+  --lx-band-pad: 64px 24px;
+}
+
+:global(body):has(.root) {
+  background: #ffffff;
+}
+
+@media (min-width: 768px) {
+  .root {
+    --lx-price: 44px;
+    --lx-band-h: 32px;
+    --lx-band-pad: 96px 40px;
+  }
+}
+
+/* ===== ヘッダー・ボタン ===== */
+
+.root [data-lp-part="header-cta"] {
+  border-radius: 4px;
+}
+
+/* 主CTAの末尾に朱の「→」（装飾） */
+.root [data-lp-part="btn"]::after,
+.root [data-lp-part="btn-band"]::after {
+  content: "→";
+  color: var(--deco-vermilion);
+  font-family: var(--lx-font-num);
+  font-weight: 700;
+}
+
+/* ===== ファーストビュー ===== */
+
+.root [data-lp-part="hero"] {
+  padding: 56px 0 72px;
+  border-bottom: 1px solid #111111;
+}
+
+@media (min-width: 1024px) {
+  .root [data-lp-part="hero"] {
+    padding-bottom: 96px;
+  }
+
+  .root [data-lp-part="hero"] > div {
+    align-items: end;
+    gap: 64px;
+  }
+}
+
+.root [data-lp-part="hero-title"] {
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+/* 最後の文節に朱の下線（装飾。文字色は変えない） */
+.root [data-lp-part="hero-title"] > span:last-child {
+  text-decoration: underline;
+  text-decoration-color: var(--lx-accent-text);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 10px;
+}
+
+.root [data-lp-part="hero-sub"] {
+  max-width: 34em;
+}
+
+/* 対象の例は、枠なしの文字を「／」で区切る */
+.root [data-lp-part="tag"] {
+  color: var(--lx-text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.root [data-lp-part="tag"] + [data-lp-part="tag"]::before {
+  content: "／";
+  margin-right: 8px;
+}
+
+.root [data-lp-part="hero-tags"] ul {
+  gap: 0 8px;
+}
+
+/* ===== 見出し: マーカーなし。上に黒い短い線 ===== */
+
+.root [data-lp-part="h2-wrap"] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding-top: 0;
+}
+
+.root [data-lp-part="h2-mark"] {
+  display: block;
+  width: 48px;
+  margin-bottom: 20px;
+  border-top: 2px solid #111111;
+}
+
+/* ===== お悩み: 番号つきの罫線リスト（カードにしない） ===== */
+
+.root [data-lp-part="pain-list"] {
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.root [data-lp-part="pain-item"] {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: start;
+  padding: 28px 0;
+  border: 0;
+  border-top: 1px solid #111111;
+  border-radius: 0;
+  background: transparent;
+}
+
+.root [data-lp-part="pain-item"]:first-child {
+  border-top: 2px solid #111111;
+}
+
+.root [data-lp-part="pain-mark"] {
+  color: var(--lx-accent-text);
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.root [data-lp-part="pain-item"] p {
+  font-size: 18px;
+}
+
+@media (min-width: 768px) {
+  .root [data-lp-part="pain-item"] {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .root [data-lp-part="pain-mark"] {
+    font-size: 40px;
+  }
+
+  .root [data-lp-part="pain-item"] p {
+    font-size: 20px;
+  }
+}
+
+/* ===== 解決のしかた: 細い縦線で2分割。中央に黒い円の「＋」 ===== */
+
+.root [data-lp-part="layer-base"],
+.root [data-lp-part="layer-custom"] {
+  padding: 32px 24px;
+  border: 0;
+  border-radius: 0;
+}
+
+.root [data-lp-part="layer-base"] {
+  background: #ffffff;
+}
+
+.root [data-lp-part="layer-custom"] {
+  border-top: 1px solid #111111;
+  background: var(--lx-bg-alt);
+}
+
+.root [data-lp-part="layer-title"] {
+  font-size: 18px;
+}
+
+@media (min-width: 768px) {
+  .root [data-lp-part="layer-custom"] {
+    border-top: 0;
+    border-left: 1px solid #111111;
+  }
+
+  .root [data-lp-part="layer-base"],
+  .root [data-lp-part="layer-custom"] {
+    padding: 32px;
+  }
+}
+
+.root [data-lp-part="layer-plus"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  justify-self: center;
+  width: 40px;
+  height: 40px;
+  margin: -28px 0;
+  border-radius: 50%;
+  background: #111111;
+  color: #ffffff;
+  font-family: var(--lx-font-num);
+  font-size: 20px;
+  line-height: 1;
+}
+
+@media (min-width: 768px) {
+  .root [data-lp-part="layer-plus"] {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ===== カスタマイズ例: 2列の罫線リスト ===== */
+
+.root [data-lp-part="custom-item"] {
+  padding: 16px 0;
+  border-bottom: 0;
+  border-top: 1px solid var(--lx-line);
+}
+
+.root [data-lp-part="custom-mark"] {
+  font-size: 14px;
+}
+
+/* ===== 導入の流れ: 5つの列。上端に黒い罫線、その上に大きな等幅の番号 ===== */
+
+.root [data-lp-part="flow-mark"] {
+  color: var(--lx-accent-text);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.root [data-lp-part="flow-step"] {
+  column-gap: 20px;
+}
+
+.root [data-lp-part="flow-body"] {
+  padding-top: 12px;
+  border-top: 2px solid #111111;
+}
+
+@media (min-width: 1024px) {
+  .root [data-lp-part="flow-mark"] {
+    font-size: 32px;
+  }
+
+  .root [data-lp-part="flow-body"] {
+    padding-top: 16px;
+  }
+}
+
+/* ===== 料金: 枠カード。金額は大きな等幅 ===== */
+
+.root [data-lp-part="plan"] {
+  border: 1px solid #111111;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.root [data-lp-part="plan"] p:first-of-type {
+  color: #111111;
+}
+
+.root [data-lp-part="plan"] li {
+  border-top: 1px solid var(--lx-line);
+}
+
+.root [data-lp-part="monthly"] {
+  border-top: 2px solid #111111;
+  border-bottom: 1px solid #111111;
+}
+
+/* ===== 向いている方・向いていない方 ===== */
+
+.root [data-lp-part="fit-yes"] {
+  border: 1px solid #111111;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.root [data-lp-part="fit-no"] {
+  border: 1px dashed #767676;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+/* 「○」は朱の輪、「×」は黒 */
+.root [data-lp-part="fit-yes"] [data-lp-part="fit-mark"] {
+  color: var(--lx-accent-text);
+}
+
+/* ===== データの扱い: 罫線だけの表 ===== */
+
+.root [data-lp-part="data-table"] {
+  border-top: 2px solid #111111;
+}
+
+/* ===== FAQ: 罫線の行（Qの印なし）。右端に＋/− ===== */
+
+.root [data-lp-part="faq-list"] {
+  border-bottom: 1px solid #111111;
+}
+
+.root [data-lp-part="faq-item"] {
+  margin-bottom: 0;
+  border: 0;
+  border-top: 1px solid #111111;
+  border-radius: 0;
+  background: transparent;
+}
+
+.root [data-lp-part="faq-q"] {
+  display: none;
+}
+
+.root [data-lp-part="faq-item"] summary {
+  padding: 20px 0;
+}
+
+.root [data-lp-part="faq-item"] > div {
+  padding: 0 0 20px;
+}
+
+/* ===== CTA帯: 全幅の黒。ボタンは白 + 朱の矢印 ===== */
+
+.root [data-lp-part="btn-band"] {
+  border-radius: 8px;
+}
+
+/* ===== フッター ===== */
+
+.root [data-lp-part="footer"] a {
+  color: #111111;
+}
+
+/* ===== ヒーロー図: 大きな等幅の時刻と、朱の打刻印（装飾。製品が出力する値ではない） ===== */
+
+.time {
+  position: relative;
+  max-width: 400px;
+  padding: 8px 0 28px;
+}
+
+.timeBig {
+  color: #111111;
+  font-family: var(--lx-font-num);
+  font-size: clamp(56px, 8vw, 96px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.timeRule {
+  display: flex;
+  align-items: center;
+  margin: 16px 0;
+}
+
+.timeLine {
+  flex: 1;
+  height: 0;
+  border-top: 1px solid #111111;
+}
+
+.timeTick {
+  width: 0;
+  height: 8px;
+  border-left: 1px solid #111111;
+}
+
+/* 打刻印: 外周の太い輪 + 内側の細い輪 + 「勤」。時刻の右下に一部重ねる */
+.stamp {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border: 3px solid var(--deco-vermilion);
+  border-radius: 50%;
+  transform: rotate(-8deg);
+  mix-blend-mode: multiply;
+}
+
+.stampInner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% - 10px);
+  height: calc(100% - 10px);
+  border: 1px solid var(--deco-vermilion);
+  border-radius: 50%;
+  color: var(--deco-vermilion);
+  font-family: var(--lx-font-head);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media (min-width: 768px) {
+  .stamp {
+    width: 112px;
+    height: 112px;
+  }
+
+  .stampInner {
+    font-size: 32px;
+  }
+}
+
+/* モーション: 打刻印がふわっと現れる（1回だけ）。時刻は動かさない */
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    animation: stampIn 320ms ease-out 300ms both;
+  }
+}
+
+@keyframes stampIn {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.25);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1);
+  }
+}

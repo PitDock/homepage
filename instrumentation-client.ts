@@ -6,5 +6,6 @@ initBotId({
   protect: [
     { path: "/api/contact", method: "POST" },
     { path: "/api/partner", method: "POST" },
+    { path: "/api/lp-consult", method: "POST" },
   ],
 });

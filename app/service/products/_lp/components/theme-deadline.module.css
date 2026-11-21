@@ -1,0 +1,615 @@
+/*
+ * LP-B /service/products/deadline ― 「現場の台帳」（design-spec.md §18.9）
+ * 堅牢で実務的。方眼紙・台帳のインデックス・現場の安全色（黄×黒）。角が立った形、太い罫線、等幅の数字。
+ * 黄は塗りで、文字にはチャコールを載せる。黄の塗りだけで意味を伝えない（凡例・タブの文言・形でも区別する）。
+ */
+
+.root {
+  --lx-bg: #f5f6f7;
+  --lx-bg-alt: #e9ecef;
+  --lx-surface: #ffffff;
+  --lx-line: #cbd2d9;
+  --lx-line-strong: #6b7785;
+  --lx-text: #17202a;
+  --lx-text-sub: #364250;
+  --lx-text-muted: #55616f;
+  --lx-primary: #ffc400;
+  --lx-on-primary: #17202a;
+  --lx-primary-hover: #ffd23f;
+  --lx-link: #1f4e79;
+  --lx-accent-text: #c0392b;
+  --lx-soft: #e3eaf1;
+  --lx-band-bg: #17202a;
+  --lx-on-band: #ffffff;
+  --lx-on-band-sub: #c9d1d9;
+  --lx-band-btn-bg: #ffc400;
+  --lx-band-btn-text: #17202a;
+  --lx-focus: #1f4e79;
+  --lx-focus-on-dark: #ffc400;
+  --lx-focus-ring: rgba(31, 78, 121, 0.28);
+  --lx-error: #c62828;
+  --lx-error-bg: #fdecec;
+
+  --deco-signal: #ffc400;
+  --deco-ink: #17202a;
+  --deco-grid: #dde2e7;
+
+  --lx-radius-sm: 2px;
+  --lx-radius-md: 2px;
+  --lx-radius-lg: 2px;
+  --lx-border-w: 2px;
+
+  --lx-font-head: var(--font-biz-ud), "BIZ UDPGothic", "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+  --lx-font-body: var(--font-biz-ud), "BIZ UDPGothic", "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+  --lx-font-num: var(--font-roboto-mono), "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --lx-h1: clamp(24px, calc(2vw + 10px), 36px);
+  --lx-h2: clamp(22px, calc(1.6vw + 15px), 30px);
+  --lx-price: 34px;
+  --lx-band-h: 24px;
+
+  /* ボタン: 黄の長方形 + 固い影 */
+  --lx-btn-radius: 2px;
+  --lx-btn-border: 2px solid #17202a;
+  --lx-btn-shadow: 4px 4px 0 #17202a;
+  --lx-btn-active-shadow: 2px 2px 0 #17202a;
+  --lx-btn-active-move: translate(2px, 2px);
+
+  /* ヘッダー・フッター（チャコール） */
+  --lx-header-bg: #17202a;
+  --lx-header-text: #ffffff;
+  --lx-header-sub: #c9d1d9;
+  --lx-header-border: 0 solid transparent;
+  --lx-footer-bg: #17202a;
+  --lx-footer-text: #ffffff;
+  --lx-footer-sub: #9aa5b1;
+  --lx-footer-link: #ffffff;
+  --lx-footer-border: 0 solid transparent;
+
+  /* フォーム */
+  --lx-form-radius: 2px;
+  --lx-form-border: 2px solid #17202a;
+  --lx-input-radius: 2px;
+  --lx-input-border-w: 2px;
+  --lx-chip-radius: 2px;
+  --lx-chip-border-w: 2px;
+  --lx-chip-on-bg: #ffc400;
+  --lx-chip-on-text: #17202a;
+  --lx-chip-on-border: #17202a;
+  --lx-chip-mark-bg: #17202a;
+  --lx-chip-mark-fg: #ffffff;
+
+  /* 追従CTA */
+  --lx-sticky-bg: #ffffff;
+  --lx-sticky-border: 2px solid #17202a;
+
+  /* CTA帯: 全幅のチャコール */
+  --lx-band-pad: 56px 24px 64px;
+}
+
+:global(body):has(.root) {
+  background: #f5f6f7;
+}
+
+@media (min-width: 768px) {
+  .root {
+    --lx-price: 44px;
+    --lx-band-h: 30px;
+    --lx-band-pad: 80px 40px;
+  }
+}
+
+/* ===== ヘッダー: 下端のハザード帯（高さ6px・装飾。ヘッダーの高さには含めない） ===== */
+
+.root [data-lp-part="header"]::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: repeating-linear-gradient(-45deg, #17202a 0 10px, #ffc400 10px 20px);
+}
+
+.root [data-lp-part="header-cta"] {
+  border: 2px solid #ffc400;
+  box-shadow: none;
+}
+
+.root [data-lp-part="header-cta"]:active {
+  transform: none;
+}
+
+.root [data-lp-part="header-label"] {
+  letter-spacing: 0.02em;
+}
+
+/* ハザード帯の6px分だけ、確認用バナーを下げる */
+.root [data-lp-part="banner"] {
+  top: calc(var(--lx-header-h) + 6px);
+}
+
+/* ===== ファーストビュー: 方眼（下に向かって薄くする。マスクは ::before に掛け、文字には掛けない） ===== */
+
+.root [data-lp-part="hero"] {
+  padding-top: 54px;
+  background: var(--lx-bg);
+}
+
+.root [data-lp-part="hero"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(#dde2e7 1px, transparent 1px), linear-gradient(90deg, #dde2e7 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+
+.root [data-lp-part="hero-title"] {
+  padding-left: 16px;
+  border-left: 6px solid #ffc400;
+  line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .root [data-lp-part="hero-title"] {
+    padding-left: 20px;
+    border-left-width: 8px;
+  }
+}
+
+.root [data-lp-part="tag"] {
+  padding: 4px 12px;
+  border: 2px solid var(--lx-text);
+  border-radius: 2px;
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+/* ===== 見出し: 上端の罫線（インデックス）+ 左に黄の縦帯 ===== */
+
+.root [data-lp-part="h2-wrap"] {
+  padding-top: 16px;
+  border-top: 2px solid #17202a;
+}
+
+.root [data-lp-part="h2-mark"] {
+  flex-shrink: 0;
+  width: 8px;
+  height: 1.2em;
+  background: #ffc400;
+}
+
+/* ===== お悩み: 確認リスト（空のチェックボックス） ===== */
+
+.root [data-lp-part="pain-list"] {
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  border: 2px solid #17202a;
+  background: #ffffff;
+}
+
+.root [data-lp-part="pain-item"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 24px;
+  border: 0;
+  border-top: 1px solid var(--lx-line);
+  border-radius: 0;
+}
+
+.root [data-lp-part="pain-item"]:first-child {
+  border-top: 0;
+}
+
+/* 番号は読み上げ不要の装飾なので、箱だけを見せる */
+.root [data-lp-part="pain-mark"] {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: 4px;
+  border: 2px solid #17202a;
+  border-radius: 2px;
+  background: #ffffff;
+  font-size: 0;
+  overflow: hidden;
+}
+
+.root [data-lp-part="pain-item"] p {
+  font-weight: 700;
+}
+
+/* ===== 解決のしかた: 台帳の見開き（上にタブ。通し番号つき） ===== */
+
+.root [data-lp-part="layer-base"],
+.root [data-lp-part="layer-custom"] {
+  padding: 28px;
+  border: 2px solid #17202a;
+  border-radius: 2px;
+  background: #ffffff;
+  counter-reset: item;
+}
+
+.root [data-lp-part="layer-title"] {
+  display: inline-block;
+  height: 40px;
+  margin: -28px 0 16px -28px;
+  padding: 0 16px;
+  font-size: 15px;
+  line-height: 40px;
+}
+
+.root [data-lp-part="layer-base"] [data-lp-part="layer-title"] {
+  background: #17202a;
+  color: #ffffff;
+}
+
+.root [data-lp-part="layer-custom"] [data-lp-part="layer-title"] {
+  border-right: 2px solid #17202a;
+  border-bottom: 2px solid #17202a;
+  background: #ffc400;
+  color: #17202a;
+}
+
+.root [data-lp-part="layer-list"] li {
+  counter-increment: item;
+  padding-left: 40px;
+}
+
+.root [data-lp-part="layer-list"] li::before {
+  content: counter(item, decimal-leading-zero);
+  top: 0.95em;
+  left: 0;
+  width: auto;
+  height: auto;
+  background: transparent;
+  color: var(--lx-text-muted);
+  font-family: var(--lx-font-num);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ===== カスタマイズ例: 台帳の行（等幅の通し番号 + 項目名） ===== */
+
+.root [data-lp-part="custom-list"] {
+  border-top: 2px solid #17202a;
+}
+
+.root [data-lp-part="custom-item"] {
+  padding: 16px 12px;
+  font-weight: 700;
+}
+
+.root [data-lp-part="custom-mark"] {
+  font-weight: 700;
+}
+
+/* ===== 導入の流れ: タイムライン（最後のノードだけ黄） ===== */
+
+.root [data-lp-part="flow-mark"] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #17202a;
+  background: #ffffff;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.root [data-lp-part="flow-step"]:last-child [data-lp-part="flow-mark"] {
+  background: #ffc400;
+}
+
+/* モバイル: 縦の線 */
+.root [data-lp-part="flow-step"]:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 28px;
+  bottom: -24px;
+  left: 13px;
+  border-left: 2px solid #17202a;
+}
+
+@media (min-width: 1024px) {
+  /* 横の線は、ノードの中心を通して次のノードへ */
+  .root [data-lp-part="flow-step"]:not(:last-child)::before {
+    top: 13px;
+    bottom: auto;
+    left: 0;
+    width: calc(100% + 24px);
+    border-left: 0;
+    border-top: 2px solid #17202a;
+  }
+}
+
+/* ===== 料金: 3枚のカード。プラン名の黄のタブが左上にはみ出す。固い影 ===== */
+
+.root [data-lp-part="plan"] {
+  padding: 40px 24px 28px;
+  border: 2px solid #17202a;
+  border-radius: 2px;
+  box-shadow: 4px 4px 0 #17202a;
+}
+
+.root [data-lp-part="plan-name"] {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  padding: 4px 12px;
+  border: 2px solid #17202a;
+  background: #ffc400;
+  color: #17202a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.root [data-lp-part="plan"] p:first-of-type {
+  font-weight: 700;
+}
+
+.root [data-lp-part="plan"] li {
+  border-top-style: solid;
+}
+
+.root [data-lp-part="monthly"] {
+  border-top: 2px solid #17202a;
+  border-bottom: 2px solid #17202a;
+}
+
+.root [data-lp-part="monthly"] > div:first-child {
+  border-top: 0;
+}
+
+/* ===== 向いている方・向いていない方: 実線と破線で区別（色に頼らない） ===== */
+
+.root [data-lp-part="fit-yes"] {
+  border: 2px solid #17202a;
+  border-radius: 2px;
+  background: #ffffff;
+}
+
+.root [data-lp-part="fit-no"] {
+  border: 2px dashed #17202a;
+  border-radius: 2px;
+  background: #ffffff;
+}
+
+/* ===== データの扱い: 台帳の表（左の項目名は面で区別） ===== */
+
+.root [data-lp-part="data-table"] {
+  border: 2px solid #17202a;
+  background: #ffffff;
+}
+
+.root [data-lp-part="data-table"] > div {
+  padding: 0;
+  border-top: 1px solid var(--lx-line);
+}
+
+.root [data-lp-part="data-table"] > div:first-child {
+  border-top: 0;
+}
+
+.root [data-lp-part="data-table"] dt {
+  padding: 14px 16px;
+  background: var(--lx-bg-alt);
+  color: var(--lx-text);
+}
+
+.root [data-lp-part="data-table"] dd {
+  padding: 14px 16px;
+}
+
+/* ===== FAQ: 枠線つきの行。開いた行は左に黄の縦帯 ===== */
+
+.root [data-lp-part="faq-item"] {
+  margin-bottom: -2px;
+  border: 2px solid #17202a;
+  border-radius: 2px;
+}
+
+.root [data-lp-part="faq-item"][open] {
+  box-shadow: inset 6px 0 0 #ffc400;
+}
+
+.root [data-lp-part="faq-q"] {
+  border-radius: 2px;
+  background: #17202a;
+  color: #ffffff;
+}
+
+/* ===== CTA帯: 全幅のチャコール。上端にハザード帯 ===== */
+
+.root [data-lp-part="band"] {
+  position: relative;
+}
+
+.root [data-lp-part="band"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: repeating-linear-gradient(-45deg, #17202a 0 10px, #ffc400 10px 20px);
+}
+
+.root [data-lp-part="btn-band"] {
+  border: 2px solid #ffc400;
+  border-radius: 2px;
+}
+
+/* ===== フォーム ===== */
+
+.root [data-lp-part="form"] {
+  background: var(--lx-bg);
+}
+
+/* ===== フッター: 上端にハザード帯 ===== */
+
+.root [data-lp-part="footer"] {
+  position: relative;
+  padding-top: 52px;
+}
+
+.root [data-lp-part="footer"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: repeating-linear-gradient(-45deg, #17202a 0 10px, #ffc400 10px 20px);
+}
+
+/* ===== ヒーロー図: 台帳の3行（装飾・抽象図。日付・氏名・書類名は描かない） ===== */
+
+.ledger {
+  position: relative;
+  max-width: 420px;
+  padding: 28px 24px 20px;
+  border: 2px solid #17202a;
+  background: #ffffff;
+}
+
+.ledgerTab {
+  position: absolute;
+  top: -16px;
+  left: 16px;
+  padding: 4px 12px;
+  border: 2px solid #17202a;
+  background: #ffc400;
+  color: #17202a;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.ledgerRows {
+  display: grid;
+}
+
+.ledgerRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  min-height: 56px;
+  gap: 2px;
+  padding: 6px 0;
+}
+
+@media (min-width: 480px) {
+  .ledgerRow {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+.ledgerLabel {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.track {
+  position: relative;
+  height: 24px;
+}
+
+.trackLine {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #6b7785;
+  transform-origin: left;
+}
+
+.marker {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid #17202a;
+  background: #ffffff;
+}
+
+/* 期限日: 黄の塗り + 大きめの四角（形と凡例でも区別する） */
+.markerDue {
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  background: #ffc400;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lx-line);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendBox {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #17202a;
+  background: #ffffff;
+}
+
+.legendBoxDue {
+  background: #ffc400;
+}
+
+/* モーション: 線が左から右へ引かれ、そのあとマーカーが現れる（1回だけ） */
+@media (prefers-reduced-motion: no-preference) {
+  .trackLine {
+    animation: ledgerLine 700ms ease-out both;
+    animation-delay: calc(var(--r, 0) * 120ms);
+  }
+
+  .marker {
+    animation: ledgerMark 200ms ease-out both;
+    animation-delay: calc(var(--r, 0) * 120ms + 700ms);
+  }
+}
+
+@keyframes ledgerLine {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ledgerMark {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

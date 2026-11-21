@@ -79,7 +79,7 @@ function lineText(line: OgTitleLine): string {
   return typeof line === "string" ? line : line.map((seg) => seg.text).join("");
 }
 
-function validatePage(content: OgPageContent): void {
+export function validatePage(content: OgPageContent): void {
   const { maxWidth, maxLines } = TITLE_LIMITS[content.titleSize];
   const titles = content.titleLines.map(lineText);
   if (titles.length === 0 || titles.length > maxLines) {

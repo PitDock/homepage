@@ -1,0 +1,566 @@
+/*
+ * LP-A /service/products/shift ― 「現場のシフト表」（design-spec.md §18.8）
+ * あたたかく親しみやすい。紙のシフト表や付箋の手触り。グレープ × クリーム。勤務区分の4色は図とチップの点だけに使う。
+ * トークン（--lx-*）はこのルートに閉じる。構造は共通で、見た目は data-lp-part で与える。
+ */
+
+.root {
+  --lx-bg: #fff9f1;
+  --lx-bg-alt: #fbf0e1;
+  --lx-surface: #ffffff;
+  --lx-line: #e6d9c6;
+  --lx-line-strong: #7a6b57;
+  --lx-text: #2a2033;
+  --lx-text-sub: #4a3f55;
+  --lx-text-muted: #6b5f73;
+  --lx-primary: #5b3fa8;
+  --lx-on-primary: #ffffff;
+  --lx-primary-hover: #4a3191;
+  --lx-link: #4c3394;
+  --lx-accent-text: #4c3394;
+  --lx-soft: #ede7f8;
+  --lx-band-bg: #3e2a7e;
+  --lx-on-band: #ffffff;
+  --lx-on-band-sub: #e6def7;
+  --lx-band-btn-bg: #ffffff;
+  --lx-band-btn-text: #3e2a7e;
+  --lx-focus: #4c3394;
+  --lx-focus-on-dark: #ffffff;
+  --lx-focus-ring: rgba(76, 51, 148, 0.28);
+  --lx-error: #c62828;
+  --lx-error-bg: #fdecec;
+
+  /* 塗りのみ（文字を載せない・意味をその色だけで伝えない） */
+  --deco-amber: #f5b83d;
+  --deco-sky: #6db3f2;
+  --deco-navy: #34407a;
+  --deco-sand: #e9dccb;
+  --deco-note: #fff1c9;
+
+  --lx-radius-sm: 12px;
+  --lx-radius-md: 16px;
+  --lx-radius-lg: 24px;
+  --lx-border-w: 1px;
+  --lx-shadow: 0 6px 24px rgba(91, 63, 168, 0.1);
+  --lx-bullet-radius: 50%;
+
+  --lx-font-head: var(--font-zen-maru), "Zen Maru Gothic", "Noto Sans JP", "Hiragino Maru Gothic ProN", sans-serif;
+  --lx-font-body: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  --lx-font-num: var(--font-zen-maru), "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+  --lx-h1: clamp(24px, calc(2.2vw + 10px), 38px);
+  --lx-h2: clamp(24px, calc(1.8vw + 16px), 34px);
+  --lx-price: 32px;
+  --lx-band-h: 24px;
+
+  /* ボタン: pill */
+  --lx-btn-radius: 999px;
+  --lx-btn-border: 0 solid transparent;
+  --lx-btn-shadow: 0 6px 16px rgba(91, 63, 168, 0.28);
+  --lx-btn-active-shadow: 0 3px 10px rgba(91, 63, 168, 0.28);
+  --lx-btn-active-move: translateY(1px);
+
+  /* ヘッダー・フッター */
+  --lx-header-bg: rgba(255, 249, 241, 0.92);
+  --lx-header-text: #2a2033;
+  --lx-header-sub: #6b5f73;
+  --lx-header-border: 1px solid #e6d9c6;
+  --lx-footer-bg: #f3e6d3;
+  --lx-footer-text: #2a2033;
+  --lx-footer-sub: #6b5f73;
+  --lx-footer-link: #4c3394;
+  --lx-footer-border: 1px solid #e6d9c6;
+
+  /* フォーム */
+  --lx-form-radius: 24px;
+  --lx-form-border: 0 solid transparent;
+  --lx-form-shadow: 0 6px 24px rgba(91, 63, 168, 0.1);
+  --lx-input-radius: 12px;
+  --lx-input-border-w: 1.5px;
+  --lx-chip-radius: 999px;
+  --lx-chip-border-w: 1.5px;
+  --lx-chip-on-bg: #ede7f8;
+  --lx-chip-on-text: #4c3394;
+  --lx-chip-on-border: #5b3fa8;
+  --lx-chip-mark-bg: #5b3fa8;
+  --lx-chip-mark-fg: #ffffff;
+
+  /* 追従CTA */
+  --lx-sticky-bg: #fff9f1;
+  --lx-sticky-border: 1px solid #e6d9c6;
+
+  /* CTA帯: 角丸32pxの濃いグレープの帯（ページ背景の上に置く） */
+  --lx-band-outer: var(--lx-bg-alt);
+  --lx-band-outer-pad: 0 var(--lx-gutter) var(--lx-sec-y);
+  --lx-band-inner-max: calc(var(--lx-container) - 2 * var(--lx-gutter));
+  --lx-band-inner: var(--lx-band-bg);
+  --lx-band-radius: 32px;
+  --lx-band-pad: 40px 24px;
+}
+
+/* globals.css の body（ダーク）がオーバースクロール時に見えないようにする（var() は使えないので色を直書き） */
+:global(body):has(.root) {
+  background: #fff9f1;
+}
+
+@media (min-width: 768px) {
+  .root {
+    --lx-price: 40px;
+    --lx-band-h: 28px;
+    --lx-band-pad: 56px 40px;
+  }
+}
+
+/* ===== ヘッダー ===== */
+
+.root [data-lp-part="header"] {
+  backdrop-filter: blur(8px);
+}
+
+.root [data-lp-part="header-label"] {
+  font-family: var(--lx-font-head);
+  font-size: 17px;
+}
+
+.root [data-lp-part="header-cta"] {
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+/* ===== ファーストビュー ===== */
+
+.root [data-lp-part="hero"] {
+  overflow: hidden;
+  padding-top: 40px;
+}
+
+/* 装飾の平らな円（塗りのみ・ぼかしなし） */
+.root [data-lp-part="hero"]::before {
+  content: "";
+  position: absolute;
+  top: -160px;
+  right: -120px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: var(--lx-soft);
+}
+
+.root [data-lp-part="hero"]::after {
+  content: "";
+  position: absolute;
+  bottom: -120px;
+  left: -100px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: var(--deco-note);
+}
+
+/* 最後の文節にだけマーカー（装飾。文字色は変えない） */
+.root [data-lp-part="hero-title"] > span:last-child {
+  background: linear-gradient(transparent 62%, #ffe3a0 62%);
+}
+
+.root [data-lp-part="tag"] {
+  padding: 6px 14px;
+  border: 1px solid var(--lx-line);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+/* ===== 見出し: 左に3つの丸（勤務区分の色） ===== */
+
+.root [data-lp-part="h2-mark"] {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-right: 28px;
+  border-radius: 50%;
+  background: var(--deco-amber);
+  box-shadow: 16px 0 0 var(--deco-sky), 32px 0 0 var(--deco-navy);
+}
+
+/* ===== お悩み: 付箋 ===== */
+
+.root [data-lp-part="pain-item"] {
+  position: relative;
+  padding: 28px 24px 24px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--deco-note);
+  box-shadow: 0 4px 0 rgba(42, 32, 51, 0.06), 0 10px 24px rgba(42, 32, 51, 0.08);
+}
+
+/* 上端のテープ */
+.root [data-lp-part="pain-item"]::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 56px;
+  height: 16px;
+  margin-left: -28px;
+  background: rgba(91, 63, 168, 0.18);
+}
+
+.root [data-lp-part="pain-mark"] {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .root [data-lp-part="pain-item"]:nth-child(1) {
+    transform: rotate(-1.2deg);
+  }
+
+  .root [data-lp-part="pain-item"]:nth-child(2) {
+    transform: rotate(0.8deg);
+  }
+
+  .root [data-lp-part="pain-item"]:nth-child(3) {
+    transform: rotate(-0.6deg);
+  }
+}
+
+/* ===== 解決のしかた: 2枚のカードが「＋」でつながる（実線と破線で区別） ===== */
+
+.root [data-lp-part="layer-base"],
+.root [data-lp-part="layer-custom"] {
+  padding: 32px;
+  border-radius: 24px;
+  border-width: 2px;
+}
+
+.root [data-lp-part="layer-base"] {
+  border-style: solid;
+  border-color: var(--lx-primary);
+  background: #ffffff;
+}
+
+.root [data-lp-part="layer-custom"] {
+  border-style: dashed;
+  border-color: var(--lx-primary);
+  background: var(--lx-soft);
+}
+
+.root [data-lp-part="layer-plus"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  justify-self: center;
+  width: 48px;
+  height: 48px;
+  margin: -32px 0;
+  border-radius: 50%;
+  background: var(--lx-primary);
+  color: #ffffff;
+  font-family: var(--lx-font-head);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media (min-width: 768px) {
+  .root [data-lp-part="layer-plus"] {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ===== カスタマイズ例: 丸いチップ（先頭に勤務区分の色の点） ===== */
+
+.root [data-lp-part="custom-list"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.root [data-lp-part="custom-item"] {
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border: 1.5px solid var(--lx-line);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.root [data-lp-part="custom-mark"] {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--deco-amber);
+  font-size: 0;
+  overflow: hidden;
+}
+
+.root [data-lp-part="custom-item"]:nth-child(4n + 2) [data-lp-part="custom-mark"] {
+  background: var(--deco-sky);
+}
+
+.root [data-lp-part="custom-item"]:nth-child(4n + 3) [data-lp-part="custom-mark"] {
+  background: var(--deco-navy);
+}
+
+.root [data-lp-part="custom-item"]:nth-child(4n) [data-lp-part="custom-mark"] {
+  background: var(--deco-sand);
+}
+
+/* ===== 導入の流れ: 丸い番号を点線でつなぐ ===== */
+
+.root [data-lp-part="flow-mark"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--lx-primary);
+  color: #ffffff;
+  font-size: 18px;
+}
+
+/* モバイル: 縦の点線 */
+.root [data-lp-part="flow-step"]:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 52px;
+  bottom: -20px;
+  left: 23px;
+  border-left: 3px dotted var(--lx-line-strong);
+}
+
+@media (min-width: 1024px) {
+  .root [data-lp-part="flow-step"] {
+    text-align: center;
+  }
+
+  .root [data-lp-part="flow-mark"] {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto;
+    font-size: 22px;
+  }
+
+  .root [data-lp-part="flow-step"]:not(:last-child)::after {
+    top: 27px;
+    bottom: auto;
+    left: calc(50% + 40px);
+    width: calc(100% - 80px + 24px);
+    border-left: 0;
+    border-top: 3px dotted var(--lx-line-strong);
+  }
+}
+
+/* ===== 料金: 白いカード（おすすめ表示なし） ===== */
+
+.root [data-lp-part="plan"] {
+  padding: 32px 28px;
+}
+
+.root [data-lp-part="monthly"] {
+  padding: 8px 28px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--lx-soft);
+}
+
+.root [data-lp-part="monthly"] > div {
+  border-top: 1px dashed var(--lx-line-strong);
+}
+
+.root [data-lp-part="monthly"] > div:first-child {
+  border-top: 0;
+}
+
+/* ===== 向いている方・向いていない方 ===== */
+
+.root [data-lp-part="fit-yes"] {
+  border: 2px solid var(--lx-primary);
+  background: var(--lx-soft);
+}
+
+.root [data-lp-part="fit-no"] {
+  border: 2px dashed var(--lx-line-strong);
+  background: var(--lx-bg-alt);
+}
+
+.root [data-lp-part="fit-yes"] [data-lp-part="fit-mark"] {
+  color: var(--lx-primary);
+}
+
+/* ===== データの扱い ===== */
+
+.root [data-lp-part="data-table"] {
+  padding: 8px 28px;
+  border: 1px solid var(--lx-line);
+  border-radius: 24px;
+  background: #ffffff;
+}
+
+.root [data-lp-part="data-table"] > div {
+  border-top: 1px dashed var(--lx-line);
+}
+
+.root [data-lp-part="data-table"] > div:first-child {
+  border-top: 0;
+}
+
+/* ===== FAQ: 丸いアコーディオン ===== */
+
+.root [data-lp-part="faq-item"] {
+  border-radius: 16px;
+}
+
+.root [data-lp-part="faq-q"] {
+  border-radius: 50%;
+  background: var(--lx-soft);
+  color: var(--lx-link);
+}
+
+/* ===== CTA帯: 角丸の濃いグレープ。右上に平らな円 ===== */
+
+.root [data-lp-part="band-inner"]::before,
+.root [data-lp-part="band-inner"]::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.root [data-lp-part="band-inner"]::before {
+  top: -60px;
+  right: -40px;
+  width: 180px;
+  height: 180px;
+  background: var(--deco-amber);
+  opacity: 0.9;
+}
+
+.root [data-lp-part="band-inner"]::after {
+  top: 60px;
+  right: 110px;
+  width: 80px;
+  height: 80px;
+  background: var(--deco-sky);
+  opacity: 0.9;
+}
+
+.root [data-lp-part="btn-band"] {
+  border-radius: 999px;
+}
+
+/* ===== フッター ===== */
+
+.root [data-lp-part="footer"] a {
+  color: #4c3394;
+}
+
+/* ===== ヒーロー図: 曜日の列に並ぶ色付きの丸いバー（装飾・抽象図） ===== */
+
+.week {
+  position: relative;
+  max-width: 440px;
+  padding: 14px 0;
+}
+
+.weekCard {
+  padding: 24px;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: var(--lx-shadow);
+}
+
+.weekSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pill {
+  position: absolute;
+  padding: 6px 12px;
+  border: 1.5px solid var(--lx-primary);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--lx-link);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.pill1 {
+  top: -2px;
+  right: 8px;
+  transform: rotate(-3deg);
+}
+
+.pill2 {
+  bottom: -2px;
+  left: 8px;
+  transform: rotate(2deg);
+}
+
+.pill3 {
+  right: 4px;
+  bottom: 36px;
+  transform: rotate(-2deg);
+}
+
+@media (min-width: 1024px) {
+  .pill1 {
+    right: -8px;
+  }
+
+  .pill2 {
+    left: -8px;
+  }
+
+  .pill3 {
+    right: -12px;
+  }
+}
+
+/* モーション: バーが列ごとに下から1回だけ入る。ループはしない */
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    animation: shiftRise 360ms ease-out both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .pill {
+    animation: shiftPill 280ms ease-out both;
+    animation-delay: 520ms;
+  }
+}
+
+@keyframes shiftRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shiftPill {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
