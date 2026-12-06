@@ -70,6 +70,15 @@
   border-radius: 0;
 }
 
+.videoFrame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+}
+
 @media (max-width: 767px) {
   .body p {
     font-size: 15px;

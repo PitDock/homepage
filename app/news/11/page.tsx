@@ -9,7 +9,7 @@ import ns from "../newsArticle.module.css";
 export const metadata: Metadata = createPageMetadata({
   title: "金沢シーサイドFM「社長！あなたの〇〇教えてください。」に代表の小山が出演しました | PitDock株式会社",
   description:
-    "金沢シーサイドFMの番組「社長！あなたの〇〇教えてください。」に、弊社代表取締役の小山望海が出演しました。エピソード「PitDock株式会社」は2026年11月4日よりSpotifyで配信中です（約16分）。",
+    "金沢シーサイドFMの番組「社長！あなたの〇〇教えてください。」に、弊社代表取締役の小山望海が出演しました。エピソード「PitDock株式会社」は2026年11月4日よりSpotifyで配信中です（約16分）。2026年11月24日には、YouTubeで動画版も公開されました。",
   path: "/news/11",
   // ページ別OGPは作らず、トップページの画像を使う
   image: HOME_OG_IMAGE,
@@ -21,6 +21,7 @@ export const metadata: Metadata = createPageMetadata({
     "社長！あなたの〇〇教えてください。",
     "ラジオ出演",
     "ポッドキャスト",
+    "YouTube",
     "メディア出演",
     "小山望海",
     "DX",
@@ -30,6 +31,10 @@ export const metadata: Metadata = createPageMetadata({
 
 const SPOTIFY_EMBED_URL =
   "https://creators.spotify.com/pod/profile/3d3v64l385g/embed/episodes/PitDock-e3qtnbn";
+
+const YOUTUBE_VIDEO_ID = "2oRqKqCwa8Q";
+const YOUTUBE_EMBED_URL = `https://www.youtube-nocookie.com/embed/${YOUTUBE_VIDEO_ID}`;
+const YOUTUBE_WATCH_URL = `https://youtu.be/${YOUTUBE_VIDEO_ID}`;
 
 export default function News11Page() {
   return (
@@ -59,6 +64,9 @@ export default function News11Page() {
               <p>
                 今回は、「技術と経営をつなぎ、企業の未来を切り拓くITコンサルティングに迫る！」と題して、2026年11月4日よりSpotifyで配信されています。約16分のエピソードです。ぜひお聴きください。
               </p>
+              <p>
+                また、2026年11月24日には、同エピソードの動画版がYouTubeで公開されましたので、ぜひご覧ください。
+              </p>
               <p>このような機会をいただきました番組関係者の皆さまに、心より御礼申し上げます。</p>
             </div>
 
@@ -75,6 +83,22 @@ export default function News11Page() {
                 height="102"
                 loading="lazy"
                 scrolling="no"
+              />
+            </div>
+
+            <h2 className={ns.changeTableHeading}>
+              <img src="/brand/p-mark.svg" alt="" className={ns.pMark} width={36} height={30} />
+              <span>動画で観る</span>
+            </h2>
+            <div className={ns.player}>
+              <iframe
+                className={ns.videoFrame}
+                src={YOUTUBE_EMBED_URL}
+                title="「社長！あなたの〇〇教えてください。」エピソード「PitDock株式会社」の動画"
+                loading="lazy"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
               />
             </div>
 
@@ -107,7 +131,11 @@ export default function News11Page() {
               </div>
               <div className={s.dataRow}>
                 <dt className={s.dataLabel}>配信日</dt>
-                <dd className={s.dataValue}>2026年11月4日</dd>
+                <dd className={s.dataValue}>
+                  2026年11月4日（Spotify）
+                  <br />
+                  2026年11月24日（YouTube）
+                </dd>
               </div>
               <div className={s.dataRow}>
                 <dt className={s.dataLabel}>再生時間</dt>
@@ -115,7 +143,7 @@ export default function News11Page() {
               </div>
               <div className={s.dataRow}>
                 <dt className={s.dataLabel}>配信</dt>
-                <dd className={s.dataValue}>Spotify</dd>
+                <dd className={s.dataValue}>Spotify / YouTube</dd>
               </div>
             </dl>
 
@@ -128,6 +156,16 @@ export default function News11Page() {
                   rel="noopener noreferrer"
                 >
                   Spotifyで番組を聴く
+                </a>
+              </li>
+              <li>
+                <a
+                  href={YOUTUBE_WATCH_URL}
+                  className={s.textLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  YouTubeで動画を観る
                 </a>
               </li>
               <li>

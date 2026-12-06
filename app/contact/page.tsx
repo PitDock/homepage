@@ -49,7 +49,7 @@ function IconNoCost({ className }: IconProps) {
   );
 }
 
-/** 所要30分 */
+/** 所要時間 */
 function IconClock({ className }: IconProps) {
   return (
     <svg {...svgBase} className={className}>
@@ -156,7 +156,6 @@ function IconChevronDown({ className }: IconProps) {
 
 const TRUST_BADGES = [
   { label: "相談無料", Icon: IconNoCost },
-  { label: "所要時間30分", Icon: IconClock },
   { label: "オンライン（全国対応）", Icon: IconMonitor },
   { label: "平日夜間・土日祝も対応", Icon: IconMoon },
 ] as const;
@@ -175,7 +174,7 @@ const THEME_EXAMPLES = [
 const PROMISES = [
   {
     title: "売り込みはしません",
-    body: "サービスの説明から始めることはしません。最初の30分は、お客様の状況をお聞きすることに使います。PitDockが力になれない内容であれば、正直にそうお伝えします。",
+    body: "サービスの説明から始めることはしません。まずはお客様の状況をお聞きすることから始めます。PitDockが力になれない内容であれば、正直にそうお伝えします。",
     Icon: IconMegaphoneOff,
   },
   {
@@ -214,9 +213,9 @@ const TAKEAWAYS = [
 ] as const;
 
 const TIMELINE = [
-  { time: "0〜5分", body: "ご挨拶と、本日お聞きしたいことの確認" },
-  { time: "5〜20分", body: "現在の状況・お困りごとのヒアリング" },
-  { time: "20〜30分", body: "論点の整理と、進め方のご提案" },
+  { time: "冒頭", body: "ご挨拶と、本日お聞きしたいことの確認" },
+  { time: "前半", body: "現在の状況・お困りごとのヒアリング" },
+  { time: "後半", body: "論点の整理と、進め方のご提案" },
 ] as const;
 
 const THEME_OPTIONS = [
@@ -566,7 +565,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* ============ 【4】30分で持ち帰れるもの ============ */}
+      {/* ============ 【4】無料相談で持ち帰れるもの ============ */}
       <section id="takeaway" className={s.section}>
         <div className={`${s.inner} ${s.block}`}>
           <SectionHeading
@@ -577,7 +576,7 @@ export default function ContactPage() {
               </>
             }
           >
-            30分の相談で、持ち帰っていただけるもの。
+            無料相談で、持ち帰っていただけるもの。
           </SectionHeading>
 
           <ul className={s.grid3} role="list">
@@ -647,7 +646,7 @@ export default function ContactPage() {
                 03
               </span>
               <div className={s.rowContent}>
-                <h3 className={s.rowTitle}>オンラインで30分、お話します</h3>
+                <h3 className={s.rowTitle}>オンラインでお話します</h3>
                 <p className={s.body}>
                   ご準備いただくものはありません。当日はカメラオフでも構いません。ご都合が悪くなった場合は、前日までにご連絡いただければ日程を変更します。
                 </p>
@@ -1100,7 +1099,7 @@ export default function ContactPage() {
                           送信中…
                         </>
                       ) : (
-                        "無料相談を申し込む（30分）"
+                        "無料相談を申し込む"
                       )}
                     </button>
 
