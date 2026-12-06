@@ -8,9 +8,15 @@ export type LpAutoReplyInput = {
   lpTitle: string;
   industry: string;
   employees: string;
+  /** 規模の項目のラベル（既定は「従業員数（目安）」。shift / deadline / billing はLPごとの人数・件数の項目） */
+  employeesLabel?: string;
   methods: string[];
   concern?: string;
+  /** 任意の「希望の連絡方法」。選ばれているときだけ入力内容に1行足す */
+  contactMethod?: string;
   preferredDate?: string;
+  /** 任意のチェック「AIオプションにも関心がある」。true のときだけ入力内容に1行足す */
+  aiInterest?: boolean;
 };
 
 /**
@@ -26,7 +32,7 @@ export async function sendLpAutoReply(input: LpAutoReplyInput): Promise<void> {
   const lines = [
     `${input.name} 様`,
     "",
-    "この度は、PitDock株式会社の無料相談（30分・オンライン）にお申し込みいただきありがとうございます。",
+    "この度は、PitDock株式会社の無料相談（30分）にお申し込みいただきありがとうございます。",
     "以下の内容で承りました。",
     "",
     "担当者より、翌営業日（土日祝を除く）中にご連絡し、日程を確定させていただきます。",
@@ -38,10 +44,12 @@ export async function sendLpAutoReply(input: LpAutoReplyInput): Promise<void> {
     `メールアドレス: ${input.email}`,
     `会社名・屋号: ${input.company}`,
     `業種: ${input.industry}`,
-    `従業員数（目安）: ${input.employees}`,
+    `${input.employeesLabel ?? "従業員数（目安）"}: ${input.employees}`,
     `今の管理方法: ${input.methods.join(" / ")}`,
+    ...(input.aiInterest ? ["AIオプションへの関心: あり"] : []),
+    ...(input.contactMethod ? [`希望の連絡方法: ${input.contactMethod}`] : []),
     ...(input.concern ? ["", "一番困っていること:", input.concern] : []),
-    ...(input.preferredDate ? ["", "ご希望の日時:", input.preferredDate] : []),
+    ...(input.preferredDate ? ["", "希望の日時（第3希望まで）:", input.preferredDate] : []),
     "────────────────────────────",
     "",
     "※このメールは送信専用のアドレスから配信しているため、ご返信いただけません。",

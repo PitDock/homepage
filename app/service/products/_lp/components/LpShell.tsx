@@ -11,17 +11,18 @@ import lp from "./lp.module.css";
  * トークンはこのルート要素に閉じる（globals.css の :root は変えない）。使うテーマのフォントだけを付ける。
  */
 export default function LpShell({ id, children }: { id: LpId; children: React.ReactNode }) {
-  const dark = id === "deadline";
+  // deadline はヘッダーを明るく、フッターだけ紺（data-dark はフォーカス色を暗い地向けにする印）
+  const footerDark = id === "deadline";
   return (
     <div className={`${lp.lpRoot} ${themeRootClass[id]} ${themeFontVars[id]}`} data-lp-theme={id}>
       <a className={lp.skip} href="#main">
         本文へ移動
       </a>
-      <LpHeader label={LP_CONTENT[id].brand.label} dark={dark} />
+      <LpHeader label={LP_CONTENT[id].brand.label} />
       <main id="main" className={lp.main}>
         {children}
       </main>
-      <LpFooter termsHref={lpTermsPath(id)} dark={dark} />
+      <LpFooter termsHref={lpTermsPath(id)} dark={footerDark} />
       <div className={lp.stickySpacer} aria-hidden="true" />
     </div>
   );

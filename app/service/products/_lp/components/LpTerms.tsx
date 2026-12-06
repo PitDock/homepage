@@ -2,7 +2,8 @@ import { INQUIRY_URL } from "../../../../components/site/links";
 import type { LpAccess } from "../access";
 import { lpPath, type LpId } from "../config";
 import { LP_CONTENT } from "../data/common";
-import { formatYen, monthlyText, offer, periodText } from "../data/offer";
+import { offer, periodText } from "../data/offer";
+import { pricingRefundRow, pricingRows } from "./parts";
 import lp from "./lp.module.css";
 import LpShell from "./LpShell";
 import { ProvisionalBanner, ProvisionalMark } from "./Provisional";
@@ -37,35 +38,9 @@ export default function LpTerms({ id, access }: { id: LpId; access: Exclude<LpAc
         </a>
       ),
     },
-    {
-      label: "役務の内容",
-      value: "業務の仕組み（ベース）の設定・カスタマイズの開発、およびサーバーの運用・保守",
-    },
-    {
-      label: "初期費用",
-      value: (
-        <ul>
-          {offer.plans.map((plan) => (
-            <li key={plan.id}>
-              {plan.name}：{formatYen(plan.priceMan * 10000)}円（税別）
-              <ProvisionalMark show={showMarks && plan.provisional} />
-            </li>
-          ))}
-        </ul>
-      ),
-    },
-    {
-      label: "月額",
-      value: (
-        <>
-          {monthlyText}（税別）
-          <ProvisionalMark show={showMarks && offer.monthly.provisional} />
-          <br />
-          {offer.monthly.includes}
-        </>
-      ),
-    },
-    { label: "別途費用", value: offer.monthly.extra },
+    // 役務の内容・初期費用・月額は、LPごとの料金（pricing）から作る
+    ...pricingRows(content.pricing, showMarks),
+    { label: "別途費用", value: offer.extra },
     {
       label: "支払方法・時期",
       value: (
@@ -113,6 +88,10 @@ export default function LpTerms({ id, access }: { id: LpId; access: Exclude<LpAc
     },
   ];
 
+  // 解約・返金は、最低利用期間・返金の条件を持つ料金（billing）だけ差し替える（shift / deadline は共通の条件のまま）
+  const refundRow = pricingRefundRow(content.pricing, showMarks);
+  const shownRows = rows.map((row) => (refundRow && row.label === "解約・返金" ? { ...row, value: refundRow } : row));
+
   return (
     <LpShell id={id}>
       {showMarks && (
@@ -125,7 +104,7 @@ export default function LpTerms({ id, access }: { id: LpId; access: Exclude<LpAc
           <LpSectionHeading lead={<>対象：{content.meta.title}</>}>取引条件</LpSectionHeading>
           <div className={lp.termsWrap}>
             <dl className={lp.dl} data-lp-part="data-table">
-              {rows.map((row) => (
+              {shownRows.map((row) => (
                 <div key={row.label} className={lp.dlRow}>
                   <dt className={lp.dt}>{row.label}</dt>
                   <dd className={lp.dd}>{row.value}</dd>

@@ -1,25 +1,28 @@
 import type { LpId } from "../config";
 import { CTA_LABEL, FLOW_STEPS, RISK_LINE } from "../data/common";
-import { monthlyText, offer, periodText } from "../data/offer";
+import { offer, periodText } from "../data/offer";
 import type { LpContent, LpNotice } from "../data/types";
 import lp from "./lp.module.css";
+import { LayerRows, NoticeGroup, withPlanNote } from "./parts-base";
+import b from "./parts.module.css";
 import { ProvisionalMark } from "./Provisional";
 import { HeroVisual } from "./visuals";
 
 /*
- * 検証用LPのセクション部品（3LP共通のマークアップ）。
+ * 検証用LPのセクション部品（全LP共通のマークアップ）。
  * 見た目の違いは、テーマ別CSS（theme-*.module.css）が data-lp-part 属性で与える。
  * 装飾用の番号・マーカーは aria-hidden の <span> にして、テーマによって表示を切り替える。
  */
 
-type CtaPosition = "header" | "hero" | "solution" | "pricing" | "band" | "sticky";
+/** 計測の位置名。追加するときは app/api/lp-event/route.ts の許可値にも足す */
+export type CtaPosition = "header" | "hero" | "solution" | "pricing" | "band" | "sticky" | "bespoke";
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
 }
 
 /** セクションの外枠。alt は背景を交互にするための印 */
-function Section({
+export function Section({
   part,
   alt,
   children,
@@ -35,12 +38,28 @@ function Section({
   );
 }
 
-export function LpSectionHeading({ children, lead }: { children: React.ReactNode; lead?: React.ReactNode }) {
+export function LpSectionHeading({
+  children,
+  lead,
+  sub,
+}: {
+  children: React.ReactNode;
+  lead?: React.ReactNode;
+  /** 見出しの2行目の小さな補足（同じ H2 の中。なければ今までと同じ HTML） */
+  sub?: string;
+}) {
   return (
     <>
       <div className={lp.h2Wrap} data-lp-part="h2-wrap">
         <span data-lp-part="h2-mark" aria-hidden="true" />
-        <h2 className={lp.h2}>{children}</h2>
+        <h2 className={lp.h2}>
+          {children}
+          {sub && (
+            <span className={b.h2Sub} data-lp-part="h2-sub">
+              {sub}
+            </span>
+          )}
+        </h2>
       </div>
       {lead && <p className={lp.lead}>{lead}</p>}
     </>
@@ -61,9 +80,13 @@ export function CtaRow({ position }: { position: CtaPosition }) {
 
 export function NoticeBox({ notice }: { notice: Pick<LpNotice, "label" | "body"> }) {
   return (
-    <div className={lp.noticeBox} role="note">
-      <p className={lp.noticeLabel}>{notice.label}</p>
-      <p className={lp.noticeBody}>{notice.body}</p>
+    <div className={lp.noticeBox} role="note" data-lp-part="notice">
+      <p className={lp.noticeLabel} data-lp-part="notice-label">
+        {notice.label}
+      </p>
+      <p className={lp.noticeBody} data-lp-part="notice-body">
+        {notice.body}
+      </p>
     </div>
   );
 }
@@ -129,7 +152,7 @@ export function LpHero({ content }: { content: LpContent }) {
 export function PainCards({ pains }: { pains: readonly string[] }) {
   return (
     <Section part="pain">
-      <LpSectionHeading>こんなお悩みはありませんか</LpSectionHeading>
+      <LpSectionHeading>よくある悩み</LpSectionHeading>
       <ul className={lp.painList} role="list" data-lp-part="pain-list">
         {pains.map((pain, i) => (
           <li key={pain} className={lp.painItem} data-lp-part="pain-item">
@@ -150,61 +173,23 @@ export function LayerTable({ content }: { content: LpContent }) {
   const { solution } = content;
   return (
     <Section part="solution" alt>
-      <LpSectionHeading lead={solution.lead}>解決のしかた</LpSectionHeading>
-      <div className={lp.layerGrid}>
-        {(
-          [
-            ["base", solution.base],
-            ["custom", solution.custom],
-          ] as const
-        ).map(([kind, layer], index) => (
-          <LayerColumn key={kind} kind={kind} layer={layer} showPlus={index === 1} />
-        ))}
-      </div>
-      <p className={lp.note}>{solution.note}</p>
+      <LpSectionHeading lead={solution.lead} sub={solution.sub}>
+        {solution.heading ?? "解決のしかた"}
+      </LpSectionHeading>
+      <LayerRows base={solution.base} custom={solution.custom} rows={solution.rows} />
+      {solution.note && <p className={lp.note}>{solution.note}</p>}
       {noticesAt(content, "afterSolution").map((n) => (
         <NoticeBox key={n.label} notice={n} />
       ))}
-      <CtaRow position="solution" />
+      {/* 「お手伝いする範囲」や「こんな現場に」の CTA があるLPでは、解決直後のCTAはその下に出す（計測の位置名は solution のまま） */}
+      {!content.boundary && !content.target?.cta && <CtaRow position="solution" />}
     </Section>
-  );
-}
-
-function LayerColumn({
-  kind,
-  layer,
-  showPlus,
-}: {
-  kind: "base" | "custom";
-  layer: LpContent["solution"]["base"];
-  showPlus: boolean;
-}) {
-  return (
-    <>
-      {/* 2枚のカードをつなぐ「＋」。DOMでは2枚の間に置く（モバイルでは縦積みの間に入る） */}
-      {showPlus && (
-        <span className={lp.layerPlus} data-lp-part="layer-plus" aria-hidden="true">
-          ＋
-        </span>
-      )}
-      <div className={lp.layerCol} data-lp-part={`layer-${kind}`}>
-        <h3 className={lp.layerTitle} data-lp-part="layer-title">
-          {layer.title}
-        </h3>
-        <p className={lp.layerSub}>{layer.sub}</p>
-        <ul className={lp.layerList} role="list" data-lp-part="layer-list">
-          {layer.items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </div>
-    </>
   );
 }
 
 /* ===== 4. カスタマイズの例 ===== */
 
-export function CustomItems({ items }: { items: readonly string[] }) {
+export function CustomItems({ items, after }: { items: readonly string[]; after?: React.ReactNode }) {
   return (
     <Section part="custom">
       <LpSectionHeading>ご用意できるカスタマイズの例</LpSectionHeading>
@@ -214,17 +199,25 @@ export function CustomItems({ items }: { items: readonly string[] }) {
             <span className={lp.customMark} data-lp-part="custom-mark" aria-hidden="true">
               {pad(i + 1)}
             </span>
-            <span>{item}</span>
+            <span>{withPlanNote(item)}</span>
           </li>
         ))}
       </ul>
+      {after}
     </Section>
   );
 }
 
 /* ===== 5. 導入の流れ ===== */
 
-export function FlowList({ showMarks }: { showMarks: boolean }) {
+export function FlowList({
+  showMarks,
+  overrides,
+}: {
+  showMarks: boolean;
+  /** 見出し・本文の差し替え（キーはステップ番号。1始まり） */
+  overrides?: LpContent["flowOverrides"];
+}) {
   return (
     <Section part="flow" alt>
       <LpSectionHeading
@@ -240,13 +233,13 @@ export function FlowList({ showMarks }: { showMarks: boolean }) {
       </LpSectionHeading>
       <ol className={lp.flowList} data-lp-part="flow-list">
         {FLOW_STEPS.map((step, i) => (
-          <li key={step.title} className={lp.flowStep} data-lp-part="flow-step">
+          <li key={i} className={lp.flowStep} data-lp-part="flow-step">
             <span className={lp.flowMark} data-lp-part="flow-mark" aria-hidden="true">
               {pad(i + 1)}
             </span>
             <div data-lp-part="flow-body">
-              <h3 className={lp.flowTitle}>{step.title}</h3>
-              <p className={lp.flowText}>{step.body}</p>
+              <h3 className={lp.flowTitle}>{overrides?.[i + 1]?.title ?? step.title}</h3>
+              <p className={lp.flowText}>{overrides?.[i + 1]?.body ?? step.body}</p>
             </div>
           </li>
         ))}
@@ -255,59 +248,11 @@ export function FlowList({ showMarks }: { showMarks: boolean }) {
   );
 }
 
-/* ===== 6. 料金 ===== */
-
-export function PricePlans({ showMarks }: { showMarks: boolean }) {
-  return (
-    <Section part="price">
-      <LpSectionHeading lead="初期費用は、ご相談の内容に応じて3つのプランからお選びいただきます。">料金</LpSectionHeading>
-      <ul className={lp.planGrid} role="list">
-        {offer.plans.map((plan) => (
-          <li key={plan.id} className={lp.plan} data-lp-part="plan">
-            <h3 className={lp.planName} data-lp-part="plan-name">
-              {plan.name}
-            </h3>
-            <p className={lp.planPrice}>
-              {plan.priceMan}
-              <span className={lp.planPriceUnit}>万円</span>
-              <span className={lp.planTax}>（税別）</span>
-              <ProvisionalMark show={showMarks && plan.provisional} />
-            </p>
-            <ul className={lp.planList} role="list">
-              {plan.includes.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
-
-      <dl className={`${lp.dl} ${lp.monthly}`} data-lp-part="monthly">
-        <div className={lp.dlRow}>
-          <dt className={lp.dt}>月額（全プラン共通）</dt>
-          <dd className={lp.dd}>
-            {monthlyText}（税別）
-            <ProvisionalMark show={showMarks && offer.monthly.provisional} />
-          </dd>
-        </div>
-        <div className={lp.dlRow}>
-          <dt className={lp.dt}>月額に含まれるもの</dt>
-          <dd className={lp.dd}>{offer.monthly.includes}</dd>
-        </div>
-        <div className={lp.dlRow}>
-          <dt className={lp.dt}>別料金になるもの</dt>
-          <dd className={lp.dd}>{offer.monthly.extra}</dd>
-        </div>
-      </dl>
-      <p className={`${lp.note} ${lp.priceNote}`}>初期費用に含まれる範囲を超える内容は、別途お見積りします。</p>
-      <CtaRow position="pricing" />
-    </Section>
-  );
-}
+/* ===== 6. 料金（TierPricing・parts.tsx） ===== */
 
 /* ===== 7. 向いている方・向いていない方 ===== */
 
-export function FitColumns({ fit }: { fit: LpContent["fit"] }) {
+export function FitColumns({ fit }: { fit: NonNullable<LpContent["fit"]> }) {
   return (
     <Section part="fit" alt>
       <LpSectionHeading>向いている方・向いていない方</LpSectionHeading>
@@ -353,9 +298,11 @@ export function DataHandling({ content }: { content: LpContent }) {
     <Section part="data">
       <LpSectionHeading>データの扱いと安心のために</LpSectionHeading>
       <div className={lp.dataStack}>
-        {noticesAt(content, "data").map((n) => (
-          <NoticeBox key={n.label} notice={n} />
-        ))}
+        {content.dataNoticeTitle ? (
+          <NoticeGroup title={content.dataNoticeTitle} notices={noticesAt(content, "data")} />
+        ) : (
+          noticesAt(content, "data").map((n) => <NoticeBox key={n.label} notice={n} />)
+        )}
         <dl className={lp.dl} data-lp-part="data-table">
           {rows.map(([label, value]) => (
             <div key={label} className={lp.dlRow}>
@@ -380,7 +327,7 @@ export function DataHandling({ content }: { content: LpContent }) {
 
 /* ===== 9. よくある質問（<details> ベース。キーボードで開閉できる） ===== */
 
-export function LpFaq({ faqs }: { faqs: { q: string; a: string }[] }) {
+export function LpFaq({ faqs }: { faqs: { q: string; a: React.ReactNode }[] }) {
   return (
     <Section part="faq" alt>
       <LpSectionHeading>よくあるご質問</LpSectionHeading>

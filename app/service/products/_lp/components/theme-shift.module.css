@@ -1,164 +1,249 @@
 /*
- * LP-A /service/products/shift ― 「現場のシフト表」（design-spec.md §18.8）
- * あたたかく親しみやすい。紙のシフト表や付箋の手触り。グレープ × クリーム。勤務区分の4色は図とチップの点だけに使う。
- * トークン（--lx-*）はこのルートに閉じる。構造は共通で、見た目は data-lp-part で与える。
+ * LP-A /service/products/shift ― 「見守るシフト表」（第2版 design-spec.md §20、第4弾・第5弾の差分 §23）
+ * 生成りの紙・深い青緑（信頼）・あんず色（あたたかさ、塗りのみ）。シフト表の方眼を共通の手がかりにする。
+ * 記号: 実線＝お手伝いする範囲 / 点線＝範囲の外 / 人のアイコン＋チェック＝最終確認は人（注意事項の枠）。
+ * トークン（--lx-*）はこのルートに閉じる。共通部品の見た目は data-lp-part で与える。
+ * H1 だけ Zen Maru Gothic 700。H2 以下・本文は Noto Sans JP 400/700、数字は Inter（ルート layout で読み込み済み）。
  */
 
 .root {
-  --lx-bg: #fff9f1;
-  --lx-bg-alt: #fbf0e1;
+  --lx-bg: #fbf8f3;
+  --lx-bg-alt: #f4eee5;
   --lx-surface: #ffffff;
-  --lx-line: #e6d9c6;
-  --lx-line-strong: #7a6b57;
-  --lx-text: #2a2033;
-  --lx-text-sub: #4a3f55;
-  --lx-text-muted: #6b5f73;
-  --lx-primary: #5b3fa8;
+  --lx-soft: #eaf2f5;
+  --lx-soft-warm: #fceee2;
+  --lx-line: #e4dcd0;
+  --lx-line-strong: #786f66;
+  --lx-text: #1f2a33;
+  --lx-text-sub: #3c4852;
+  --lx-text-muted: #59656f;
+  --lx-primary: #1f5e7a;
   --lx-on-primary: #ffffff;
-  --lx-primary-hover: #4a3191;
-  --lx-link: #4c3394;
-  --lx-accent-text: #4c3394;
-  --lx-soft: #ede7f8;
-  --lx-band-bg: #3e2a7e;
+  --lx-primary-hover: #194e66;
+  --lx-link: #1b5570;
+  --lx-accent-text: #8f4416;
+  --lx-band-bg: #17465b;
   --lx-on-band: #ffffff;
-  --lx-on-band-sub: #e6def7;
+  --lx-on-band-sub: #d3e6ee;
   --lx-band-btn-bg: #ffffff;
-  --lx-band-btn-text: #3e2a7e;
-  --lx-focus: #4c3394;
-  --lx-focus-on-dark: #ffffff;
-  --lx-focus-ring: rgba(76, 51, 148, 0.28);
+  --lx-band-btn-text: #17465b;
+  --lx-focus: #1f5e7a;
+  --lx-focus-on-dark: #ffd9a8;
+  --lx-focus-ring: rgba(31, 94, 122, 0.24);
   --lx-error: #c62828;
   --lx-error-bg: #fdecec;
+  --lx-dash-soft: #bcd3dc;
 
-  /* 塗りのみ（文字を載せない・意味をその色だけで伝えない） */
-  --deco-amber: #f5b83d;
-  --deco-sky: #6db3f2;
-  --deco-navy: #34407a;
-  --deco-sand: #e9dccb;
-  --deco-note: #fff1c9;
+  /* 塗りのみ（文字・意味のある線には使わない） */
+  --deco-apricot: #f2b48a;
+  --deco-cell-a: #cfe2ea;
+  --deco-cell-b: #f6d3b8;
+  --deco-rule: #c9dde5;
 
   --lx-radius-sm: 12px;
   --lx-radius-md: 16px;
-  --lx-radius-lg: 24px;
+  --lx-radius-lg: 20px;
   --lx-border-w: 1px;
-  --lx-shadow: 0 6px 24px rgba(91, 63, 168, 0.1);
+  --lx-shadow: 0 1px 2px rgba(31, 42, 51, 0.05), 0 8px 24px rgba(31, 42, 51, 0.06);
   --lx-bullet-radius: 50%;
 
-  --lx-font-head: var(--font-zen-maru), "Zen Maru Gothic", "Noto Sans JP", "Hiragino Maru Gothic ProN", sans-serif;
-  --lx-font-body: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
-  --lx-font-num: var(--font-zen-maru), "Zen Maru Gothic", "Noto Sans JP", sans-serif;
-  --lx-h1: clamp(24px, calc(2.2vw + 10px), 38px);
-  --lx-h2: clamp(24px, calc(1.8vw + 16px), 34px);
-  --lx-price: 32px;
-  --lx-band-h: 24px;
+  /* 人のアイコン（最終確認は人）。注意枠・まとめ枠・範囲の注記・AIオプションの線引きで共用 */
+  --lx-notice-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Ccircle cx='16' cy='16' r='14.75' fill='%23FFFFFF' stroke='%231F5E7A' stroke-width='1.5'/%3E%3Ccircle cx='14' cy='12' r='4' stroke='%231F5E7A' stroke-width='2'/%3E%3Cpath d='M7 24c1.2-4 4-6 7-6s5.8 2 7 6' stroke='%231F5E7A' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='22' r='6' fill='%231F5E7A'/%3E%3Cpath d='M21.3 22.2l1.8 1.8 3.4-3.6' stroke='%23FFFFFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-  /* ボタン: pill */
+  /* 見出しの書体は H1 だけ丸ゴシック（--lx-font-h1）。共通CSSの --lx-font-head（H2・帯・フッター等）は本文と同じ */
+  --lx-font-h1: var(--font-zen-maru), "Zen Maru Gothic", "Noto Sans JP", "Hiragino Maru Gothic ProN", sans-serif;
+  --lx-font-head: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  --lx-font-body: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  --lx-font-num: "Inter", "Noto Sans JP", sans-serif;
+  --lx-h1: 24px;
+  --lx-h2: 22px;
+  --lx-visual-w: 480px;
+
+  /* ボタン: ピル形 */
   --lx-btn-radius: 999px;
   --lx-btn-border: 0 solid transparent;
-  --lx-btn-shadow: 0 6px 16px rgba(91, 63, 168, 0.28);
-  --lx-btn-active-shadow: 0 3px 10px rgba(91, 63, 168, 0.28);
+  --lx-btn-shadow: 0 4px 12px rgba(31, 94, 122, 0.22);
+  --lx-btn-active-shadow: 0 2px 6px rgba(31, 94, 122, 0.22);
   --lx-btn-active-move: translateY(1px);
 
   /* ヘッダー・フッター */
-  --lx-header-bg: rgba(255, 249, 241, 0.92);
-  --lx-header-text: #2a2033;
-  --lx-header-sub: #6b5f73;
-  --lx-header-border: 1px solid #e6d9c6;
-  --lx-footer-bg: #f3e6d3;
-  --lx-footer-text: #2a2033;
-  --lx-footer-sub: #6b5f73;
-  --lx-footer-link: #4c3394;
-  --lx-footer-border: 1px solid #e6d9c6;
+  --lx-header-bg: rgba(251, 248, 243, 0.94);
+  --lx-header-text: #1f2a33;
+  --lx-header-sub: #59656f;
+  --lx-header-border: 1px solid #e4dcd0;
+  --lx-footer-bg: #f1eadf;
+  --lx-footer-text: #1f2a33;
+  --lx-footer-sub: #59656f;
+  --lx-footer-link: #1b5570;
+  --lx-footer-border: 1px solid #e4dcd0;
 
   /* フォーム */
-  --lx-form-radius: 24px;
-  --lx-form-border: 0 solid transparent;
-  --lx-form-shadow: 0 6px 24px rgba(91, 63, 168, 0.1);
+  --lx-form-radius: 20px;
+  --lx-form-border: 1px solid #e4dcd0;
+  --lx-form-shadow: var(--lx-shadow);
   --lx-input-radius: 12px;
   --lx-input-border-w: 1.5px;
-  --lx-chip-radius: 999px;
+  --lx-chip-radius: 12px;
   --lx-chip-border-w: 1.5px;
-  --lx-chip-on-bg: #ede7f8;
-  --lx-chip-on-text: #4c3394;
-  --lx-chip-on-border: #5b3fa8;
-  --lx-chip-mark-bg: #5b3fa8;
+  --lx-chip-on-bg: #eaf2f5;
+  --lx-chip-on-text: #1b5570;
+  --lx-chip-on-border: #1f5e7a;
+  --lx-chip-mark-bg: #1f5e7a;
   --lx-chip-mark-fg: #ffffff;
 
   /* 追従CTA */
-  --lx-sticky-bg: #fff9f1;
-  --lx-sticky-border: 1px solid #e6d9c6;
+  --lx-sticky-bg: rgba(251, 248, 243, 0.97);
+  --lx-sticky-border: 1px solid #e4dcd0;
 
-  /* CTA帯: 角丸32pxの濃いグレープの帯（ページ背景の上に置く） */
+  /* CTA帯: FAQ の背景の上に、角丸28pxの濃い青緑の面を置く */
   --lx-band-outer: var(--lx-bg-alt);
   --lx-band-outer-pad: 0 var(--lx-gutter) var(--lx-sec-y);
   --lx-band-inner-max: calc(var(--lx-container) - 2 * var(--lx-gutter));
   --lx-band-inner: var(--lx-band-bg);
-  --lx-band-radius: 32px;
-  --lx-band-pad: 40px 24px;
+  --lx-band-radius: 28px;
+  --lx-band-pad: 48px 20px;
+  --lx-band-h: 22px;
 }
 
 /* globals.css の body（ダーク）がオーバースクロール時に見えないようにする（var() は使えないので色を直書き） */
 :global(body):has(.root) {
-  background: #fff9f1;
+  background: #fbf8f3;
 }
 
 @media (min-width: 768px) {
   .root {
-    --lx-price: 40px;
-    --lx-band-h: 28px;
-    --lx-band-pad: 56px 40px;
+    --lx-h1: 32px;
+    --lx-h2: 26px;
+    --lx-band-pad: 64px 40px;
+    --lx-band-h: 26px;
   }
 }
 
-/* ===== ヘッダー ===== */
+@media (min-width: 1024px) {
+  .root {
+    --lx-h1: clamp(30px, calc(1.4vw + 16px), 36px);
+    --lx-h2: 28px;
+    --lx-band-pad: 72px 56px;
+    --lx-band-h: 28px;
+  }
+}
+
+/* ===== 書体・太さ ===== */
+
+.root [data-lp-part="hero-title"] {
+  font-family: var(--lx-font-h1);
+  line-height: 1.5;
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+.root h2,
+.root h3 {
+  font-family: var(--lx-font-body);
+}
+
+/* 共通CSSの 500 を使わない（Noto Sans JP 500 のスライスを読ませないため） */
+.root [data-lp-part="pain-item"] p,
+.root [data-lp-part="tag"] {
+  font-weight: 400;
+}
+
+.root [data-lp-part="pain-mark"],
+.root [data-lp-part="flow-mark"],
+.root [data-lp-part="faq-q"] {
+  font-family: var(--lx-font-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* ===== ヘッダー: 左に方眼のマーク ===== */
 
 .root [data-lp-part="header"] {
   backdrop-filter: blur(8px);
 }
 
 .root [data-lp-part="header-label"] {
-  font-family: var(--lx-font-head);
-  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.root [data-lp-part="header-label"]::before {
+  content: "";
+  flex-shrink: 0;
+  width: 18px;
+  height: 14px;
+  margin-right: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 14'%3E%3Crect x='0' y='0' width='8' height='6' rx='1.5' fill='%231F5E7A'/%3E%3Crect x='10' y='0' width='8' height='6' rx='1.5' fill='%23F2B48A'/%3E%3Crect x='0.75' y='8.75' width='6.5' height='4.5' rx='1.25' fill='none' stroke='%23786F66' stroke-width='1.5'/%3E%3Crect x='10' y='8' width='8' height='6' rx='1.5' fill='%23CFE2EA'/%3E%3C/svg%3E")
+    center / 18px 14px no-repeat;
 }
 
 .root [data-lp-part="header-cta"] {
-  border-radius: 999px;
   box-shadow: none;
+}
+
+/* ===== 見出し: H2 の上に「方眼の2マス」（青緑＝しっかり、あんず＝あたたかさ） ===== */
+
+.root [data-lp-part="h2-wrap"] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.root [data-lp-part="h2-wrap"]::before {
+  content: "";
+  display: block;
+  width: 26px;
+  height: 10px;
+  margin-bottom: 12px;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--lx-primary), var(--lx-primary)) 0 0 / 10px 10px no-repeat,
+    linear-gradient(var(--deco-apricot), var(--deco-apricot)) 16px 0 / 10px 10px no-repeat;
+}
+
+.root [data-lp-part="h2-mark"] {
+  display: none;
+}
+
+.root [data-lp-part="h2-wrap"] h2 {
+  line-height: 1.5;
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+/* リード（LpSectionHeading の lead） */
+.root [data-lp-part="h2-wrap"] + p:not([data-lp-part]) {
+  color: var(--lx-text-sub);
+  font-size: 16px;
+  line-height: 1.95;
+}
+
+@media (min-width: 1024px) {
+  .root [data-lp-part="h2-wrap"] + p:not([data-lp-part]) {
+    font-size: 17px;
+  }
 }
 
 /* ===== ファーストビュー ===== */
 
 .root [data-lp-part="hero"] {
-  overflow: hidden;
-  padding-top: 40px;
+  padding: 32px 0 56px;
+  border-bottom: 1px solid var(--lx-line);
 }
 
-/* 装飾の平らな円（塗りのみ・ぼかしなし） */
-.root [data-lp-part="hero"]::before {
-  content: "";
-  position: absolute;
-  top: -160px;
-  right: -120px;
-  width: 520px;
-  height: 520px;
-  border-radius: 50%;
-  background: var(--lx-soft);
+.root [data-lp-part="hero-title"] > span {
+  max-width: 100%;
 }
 
-.root [data-lp-part="hero"]::after {
-  content: "";
-  position: absolute;
-  bottom: -120px;
-  left: -100px;
-  width: 320px;
-  height: 320px;
-  border-radius: 50%;
-  background: var(--deco-note);
-}
-
-/* 最後の文節にだけマーカー（装飾。文字色は変えない） */
+/* 最後の文節にだけ淡いあんずのマーカー（装飾。文字色は変えない） */
 .root [data-lp-part="hero-title"] > span:last-child {
-  background: linear-gradient(transparent 62%, #ffe3a0 62%);
+  background: linear-gradient(transparent 70%, #fce0cb 70%);
+}
+
+.root [data-lp-part="hero-sub"] {
+  max-width: 34em;
+  font-size: 16px;
+  line-height: 2;
 }
 
 .root [data-lp-part="tag"] {
@@ -166,401 +251,703 @@
   border: 1px solid var(--lx-line);
   border-radius: 999px;
   background: #ffffff;
+  color: var(--lx-text-sub);
   font-size: 14px;
-  font-weight: 500;
   line-height: 1.7;
 }
 
-/* ===== 見出し: 左に3つの丸（勤務区分の色） ===== */
-
-.root [data-lp-part="h2-mark"] {
-  flex-shrink: 0;
-  width: 10px;
-  height: 10px;
-  margin-right: 28px;
-  border-radius: 50%;
-  background: var(--deco-amber);
-  box-shadow: 16px 0 0 var(--deco-sky), 32px 0 0 var(--deco-navy);
-}
-
-/* ===== お悩み: 付箋 ===== */
-
-.root [data-lp-part="pain-item"] {
-  position: relative;
-  padding: 28px 24px 24px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--deco-note);
-  box-shadow: 0 4px 0 rgba(42, 32, 51, 0.06), 0 10px 24px rgba(42, 32, 51, 0.08);
-}
-
-/* 上端のテープ */
-.root [data-lp-part="pain-item"]::before {
-  content: "";
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  width: 56px;
-  height: 16px;
-  margin-left: -28px;
-  background: rgba(91, 63, 168, 0.18);
-}
-
-.root [data-lp-part="pain-mark"] {
-  display: none;
+.root [data-lp-part="hero-visual"] figcaption {
+  text-align: center;
 }
 
 @media (min-width: 768px) {
-  .root [data-lp-part="pain-item"]:nth-child(1) {
-    transform: rotate(-1.2deg);
+  .root [data-lp-part="hero"] {
+    padding: 48px 0 72px;
   }
 
-  .root [data-lp-part="pain-item"]:nth-child(2) {
-    transform: rotate(0.8deg);
+  /* タブレット・PC とも「複雑な勤務ルールのシフトを、／自動で作成します」の2行にそろえる */
+  .root [data-lp-part="hero-title"] {
+    max-width: 15em;
   }
 
-  .root [data-lp-part="pain-item"]:nth-child(3) {
-    transform: rotate(-0.6deg);
+  .root [data-lp-part="hero-sub"] {
+    font-size: 17px;
   }
-}
 
-/* ===== 解決のしかた: 2枚のカードが「＋」でつながる（実線と破線で区別） ===== */
-
-.root [data-lp-part="layer-base"],
-.root [data-lp-part="layer-custom"] {
-  padding: 32px;
-  border-radius: 24px;
-  border-width: 2px;
-}
-
-.root [data-lp-part="layer-base"] {
-  border-style: solid;
-  border-color: var(--lx-primary);
-  background: #ffffff;
-}
-
-.root [data-lp-part="layer-custom"] {
-  border-style: dashed;
-  border-color: var(--lx-primary);
-  background: var(--lx-soft);
-}
-
-.root [data-lp-part="layer-plus"] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  z-index: 2;
-  justify-self: center;
-  width: 48px;
-  height: 48px;
-  margin: -32px 0;
-  border-radius: 50%;
-  background: var(--lx-primary);
-  color: #ffffff;
-  font-family: var(--lx-font-head);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-@media (min-width: 768px) {
-  .root [data-lp-part="layer-plus"] {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    margin: 0;
-    transform: translate(-50%, -50%);
+  .root [data-lp-part="hero-visual"] {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
   }
-}
-
-/* ===== カスタマイズ例: 丸いチップ（先頭に勤務区分の色の点） ===== */
-
-.root [data-lp-part="custom-list"] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.root [data-lp-part="custom-item"] {
-  align-items: center;
-  gap: 10px;
-  padding: 10px 18px;
-  border: 1.5px solid var(--lx-line);
-  border-radius: 999px;
-  background: #ffffff;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.6;
-}
-
-.root [data-lp-part="custom-mark"] {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--deco-amber);
-  font-size: 0;
-  overflow: hidden;
-}
-
-.root [data-lp-part="custom-item"]:nth-child(4n + 2) [data-lp-part="custom-mark"] {
-  background: var(--deco-sky);
-}
-
-.root [data-lp-part="custom-item"]:nth-child(4n + 3) [data-lp-part="custom-mark"] {
-  background: var(--deco-navy);
-}
-
-.root [data-lp-part="custom-item"]:nth-child(4n) [data-lp-part="custom-mark"] {
-  background: var(--deco-sand);
-}
-
-/* ===== 導入の流れ: 丸い番号を点線でつなぐ ===== */
-
-.root [data-lp-part="flow-mark"] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--lx-primary);
-  color: #ffffff;
-  font-size: 18px;
-}
-
-/* モバイル: 縦の点線 */
-.root [data-lp-part="flow-step"]:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 52px;
-  bottom: -20px;
-  left: 23px;
-  border-left: 3px dotted var(--lx-line-strong);
 }
 
 @media (min-width: 1024px) {
-  .root [data-lp-part="flow-step"] {
-    text-align: center;
+  .root [data-lp-part="hero"] {
+    padding: 64px 0 96px;
   }
 
-  .root [data-lp-part="flow-mark"] {
-    width: 56px;
-    height: 56px;
-    margin: 0 auto;
-    font-size: 22px;
+  .root [data-lp-part="hero"] > div {
+    align-items: start;
   }
 
-  .root [data-lp-part="flow-step"]:not(:last-child)::after {
-    top: 27px;
-    bottom: auto;
-    left: calc(50% + 40px);
-    width: calc(100% - 80px + 24px);
-    border-left: 0;
-    border-top: 3px dotted var(--lx-line-strong);
+  .root [data-lp-part="hero-visual"] {
+    max-width: none;
   }
 }
 
-/* ===== 料金: 白いカード（おすすめ表示なし） ===== */
+/* ===== お悩み（背景 alt・整った白いカード） ===== */
 
-.root [data-lp-part="plan"] {
-  padding: 32px 28px;
-}
-
-.root [data-lp-part="monthly"] {
-  padding: 8px 28px;
-  border: 0;
-  border-radius: 24px;
-  background: var(--lx-soft);
-}
-
-.root [data-lp-part="monthly"] > div {
-  border-top: 1px dashed var(--lx-line-strong);
-}
-
-.root [data-lp-part="monthly"] > div:first-child {
-  border-top: 0;
-}
-
-/* ===== 向いている方・向いていない方 ===== */
-
-.root [data-lp-part="fit-yes"] {
-  border: 2px solid var(--lx-primary);
-  background: var(--lx-soft);
-}
-
-.root [data-lp-part="fit-no"] {
-  border: 2px dashed var(--lx-line-strong);
+.root [data-lp-part="pain"] {
   background: var(--lx-bg-alt);
 }
 
-.root [data-lp-part="fit-yes"] [data-lp-part="fit-mark"] {
-  color: var(--lx-primary);
+.root [data-lp-part="pain-list"] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 
-/* ===== データの扱い ===== */
-
-.root [data-lp-part="data-table"] {
-  padding: 8px 28px;
+.root [data-lp-part="pain-item"] {
+  position: relative;
+  min-width: 0;
+  padding: 20px 20px 20px 68px;
   border: 1px solid var(--lx-line);
-  border-radius: 24px;
+  border-radius: 16px;
   background: #ffffff;
 }
 
-.root [data-lp-part="data-table"] > div {
-  border-top: 1px dashed var(--lx-line);
+.root [data-lp-part="pain-mark"] {
+  position: absolute;
+  top: 20px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--lx-soft-warm);
+  color: var(--lx-accent-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.root [data-lp-part="pain-item"] p {
+  color: var(--lx-text);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+@media (min-width: 768px) {
+  .root [data-lp-part="pain-list"] {
+    gap: 14px;
+  }
+
+  .root [data-lp-part="pain-item"] p {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .root [data-lp-part="pain-list"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .root [data-lp-part="pain-item"] {
+    padding: 28px 24px 24px;
+  }
+
+  .root [data-lp-part="pain-mark"] {
+    position: static;
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+}
+
+/* ===== どう解決するか（手順・2ステップ）: 骨格の既定値がこのテーマの値 ===== */
+
+/* ===== 他のツールと何が違うか（4点。背景 alt・SP/タブレット 1列、PC 2×2） ===== */
+
+.root [data-lp-part="reasons"] {
+  background: var(--lx-bg-alt);
+}
+
+.root [data-lp-part="reason-item"] {
+  border: 1px solid var(--lx-line);
+  border-radius: 20px;
+  box-shadow: none;
+}
+
+.root [data-lp-part="reason-icon"] {
+  border: 0;
+  border-radius: 16px;
+  background: var(--lx-soft);
+}
+
+@media (min-width: 1024px) {
+  .root [data-lp-part="reason-list"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .root [data-lp-part="reason-item"] {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: start;
+  }
+
+  .root [data-lp-part="reason-item"] > div {
+    margin-top: 2px;
+  }
+}
+
+/* ===== できること（行対応の表・2行。違いの後ろにコンパクトに。背景は bg にして前後と交互にする） ===== */
+
+.root section[data-lp-part="solution"] {
+  background: var(--lx-bg);
+}
+
+.root [data-lp-part="layer-rows"] td[data-col="base"] {
+  border-radius: 16px 0 0 16px;
+}
+
+.root [data-lp-part="layer-rows"] td[data-col="custom"] {
+  border-radius: 0 16px 16px 0;
+}
+
+@media (max-width: 767px) {
+  .root [data-lp-part="layer-rows"] tr {
+    border-radius: 16px;
+  }
+
+  .root [data-lp-part="layer-rows"] td[data-col] {
+    border-radius: 0;
+  }
+}
+
+/* 「（オプション）」は控えめに（AI の行を色・バッジで強調しない） */
+.root [data-lp-part="layer-rows"] [data-lp-part="plan-note"] {
+  color: var(--lx-text-muted);
+  font-size: 13px;
+}
+
+/* ===== こんな現場に（ページで唯一の淡い青緑の面）。文字だけのチップ＋あんずの四角 ===== */
+
+.root [data-lp-part="target"] {
+  background: var(--lx-soft);
+}
+
+.root [data-lp-part="target-chips"] {
+  border-color: var(--deco-rule);
+  border-radius: 20px;
+}
+
+.root [data-lp-part="target-chips"] ul {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+}
+
+.root [data-lp-part="target-chip"] {
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  line-height: 1.55;
+  word-break: auto-phrase;
+}
+
+.root [data-lp-part="target-chip"]::before {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--deco-cell-b);
+}
+
+@media (min-width: 480px) {
+  .root [data-lp-part="target-chips"] ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .root [data-lp-part="target-grid"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    grid-template-areas:
+      "main aside"
+      "cta cta";
+    column-gap: 56px;
+    align-items: center;
+  }
+
+  .root [data-lp-part="target-main"] {
+    grid-area: main;
+  }
+
+  .root [data-lp-part="target-chips"] {
+    grid-area: aside;
+    margin-top: 0;
+  }
+
+  .root [data-lp-part="target-cta"] {
+    grid-area: cta;
+  }
+}
+
+
+/* ===== AIでさらにできること（料金の中、ご契約の条件の下。骨格の既定値がこのテーマの値） ===== */
+
+.root [data-lp-part="ai-option"] {
+  margin-top: 40px;
+  border-radius: 16px;
+}
+
+/* ===== 導入の流れ: SP・タブレットは縦の年表、PC は5列。円をつなぐ点線 ===== */
+
+.root [data-lp-part="flow-list"] {
+  gap: 24px;
+}
+
+.root [data-lp-part="flow-mark"] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--lx-primary);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--lx-link);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.root [data-lp-part="flow-step"]:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 44px;
+  bottom: -24px;
+  left: 21px;
+  border-left: 2px dotted var(--deco-rule);
+}
+
+.root [data-lp-part="flow-body"] h3 {
+  font-size: 17px;
+}
+
+.root [data-lp-part="flow-body"] p {
+  color: var(--lx-text-sub);
+  font-size: 15px;
+}
+
+@media (min-width: 1024px) {
+  .root [data-lp-part="flow-list"] {
+    gap: 16px;
+  }
+
+  .root [data-lp-part="flow-step"]:not(:last-child)::after {
+    top: 21px;
+    bottom: auto;
+    left: 44px;
+    width: calc(100% - 44px + 16px);
+    border-left: 0;
+    border-top: 2px dotted var(--deco-rule);
+  }
+}
+
+/* ===== 料金（3枚とも同じ見た目。包含表示・おすすめなし） ===== */
+
+.root [data-lp-part="plan"] {
+  border-radius: 20px;
+}
+
+@media (max-width: 767px) {
+  .root [data-lp-part="plan"] {
+    padding: 24px 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .root [data-lp-part="plan"] {
+    padding: 32px 28px 28px;
+  }
+}
+
+.root [data-lp-part="plan-list"] li::before {
+  border-radius: 50%;
+}
+
+.root [data-lp-part="tiers"] {
+  border-radius: 16px;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .root [data-lp-part="tier-amount"] [data-lp-part="tier-num"] {
+    font-size: 24px;
+  }
+}
+
+.root [data-lp-part="conditions"] {
+  border-radius: 16px;
+}
+
+/* 「（AIなし）」は本文案の太字に相当（色・大きさは本文のまま） */
+.root [data-lp-part="plan-list"] [data-lp-part="plan-note"] {
+  color: var(--lx-text);
+  font-size: inherit;
+  font-weight: 700;
+}
+
+.root [data-lp-part="plan-grid-note"] {
+  margin-top: 16px;
+  color: var(--lx-text-sub);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+/* ===== データの扱い（背景 alt。前後のセクションと交互にする） ===== */
+
+.root [data-lp-part="data"] {
+  background: var(--lx-bg-alt);
+}
+
+.root [data-lp-part="notice-group"] {
+  border-radius: 20px;
+}
+
+@media (min-width: 768px) {
+  .root [data-lp-part="notice-group"] {
+    padding: 28px 32px;
+  }
+}
+
+.root [data-lp-part="data"] [data-lp-part="data-table"] {
+  padding: 4px 16px;
+  border: 1px solid var(--lx-line);
+  border-radius: 16px;
+  background: #ffffff;
 }
 
 .root [data-lp-part="data-table"] > div:first-child {
   border-top: 0;
 }
 
-/* ===== FAQ: 丸いアコーディオン ===== */
+.root [data-lp-part="data-table"] > div:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 768px) {
+  .root [data-lp-part="data"] [data-lp-part="data-table"] {
+    padding: 4px 28px;
+  }
+}
+
+/* ===== 個別開発のご案内（骨格の既定値がこのテーマの値。実線＝別の形でお受けできる） ===== */
+
+.root [data-lp-part="bespoke-card"] {
+  max-width: 1040px;
+}
+
+/* ===== よくあるご質問 ===== */
 
 .root [data-lp-part="faq-item"] {
   border-radius: 16px;
 }
 
+.root [data-lp-part="faq-item"][open] {
+  border-color: var(--lx-line-strong);
+}
+
+.root [data-lp-part="faq-item"] summary {
+  position: relative;
+  align-items: flex-start;
+  min-height: 64px;
+  padding: 18px 56px 18px 20px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
 .root [data-lp-part="faq-q"] {
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: var(--lx-soft);
   color: var(--lx-link);
 }
 
-/* ===== CTA帯: 角丸の濃いグレープ。右上に平らな円 ===== */
-
-.root [data-lp-part="band-inner"]::before,
-.root [data-lp-part="band-inner"]::after {
-  content: "";
+.root [data-lp-part="faq-toggle"] {
   position: absolute;
-  border-radius: 50%;
+  top: 25px;
+  right: 20px;
+  color: var(--lx-link);
 }
 
-.root [data-lp-part="band-inner"]::before {
-  top: -60px;
-  right: -40px;
-  width: 180px;
-  height: 180px;
-  background: var(--deco-amber);
-  opacity: 0.9;
+.root [data-lp-part="faq-item"] summary + div {
+  padding: 0 16px 18px 16px;
+  font-size: 15px;
+  line-height: 1.9;
 }
 
-.root [data-lp-part="band-inner"]::after {
-  top: 60px;
-  right: 110px;
-  width: 80px;
-  height: 80px;
-  background: var(--deco-sky);
-  opacity: 0.9;
+@media (min-width: 768px) {
+  .root [data-lp-part="faq-item"] summary {
+    font-size: 16px;
+  }
+
+  .root [data-lp-part="faq-item"] summary + div {
+    padding: 0 20px 20px 64px;
+  }
 }
+
+/* ===== CTA帯（角丸の濃い青緑の面）。PC の右下に方眼の6マス ===== */
 
 .root [data-lp-part="btn-band"] {
-  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
-/* ===== フッター ===== */
-
-.root [data-lp-part="footer"] a {
-  color: #4c3394;
+@media (min-width: 1024px) {
+  .root [data-lp-part="band-inner"]::after {
+    content: "";
+    position: absolute;
+    right: 48px;
+    bottom: 40px;
+    width: 76px;
+    height: 48px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 48'%3E%3Cg fill='rgba(255,255,255,0.10)'%3E%3Crect width='20' height='20' rx='5'/%3E%3Crect x='28' width='20' height='20' rx='5'/%3E%3Crect x='56' width='20' height='20' rx='5'/%3E%3Crect y='28' width='20' height='20' rx='5'/%3E%3Crect x='56' y='28' width='20' height='20' rx='5'/%3E%3C/g%3E%3Crect x='28' y='28' width='20' height='20' rx='5' fill='rgba(242,180,138,0.35)'/%3E%3C/svg%3E")
+      center / 76px 48px no-repeat;
+    pointer-events: none;
+  }
 }
 
-/* ===== ヒーロー図: 曜日の列に並ぶ色付きの丸いバー（装飾・抽象図） ===== */
+/* ===== フォーム ===== */
 
-.week {
-  position: relative;
-  max-width: 440px;
-  padding: 14px 0;
+.root [data-lp-part="form"] input:focus,
+.root [data-lp-part="form"] textarea:focus {
+  border-color: var(--lx-primary);
 }
 
-.weekCard {
-  padding: 24px;
-  border-radius: 24px;
+/* 規模の項目の補足（legend の直後） */
+.root [data-lp-part="size-help"] {
+  margin-top: -8px;
+}
+
+/* 長い業種（放課後等デイサービス・児童発達支援）が2行になっても形が崩れないように */
+.root [data-lp-part="form"] label[data-checked] {
+  max-width: 100%;
+  white-space: normal;
+  align-items: flex-start;
+}
+
+.root [data-lp-part="form"] label[data-checked] > span[aria-hidden="true"] {
+  margin-top: 3px;
+}
+
+/* AIオプションへの関心: 補足は枠の下 */
+.root [data-lp-part="ai-interest"] p {
+  margin-top: -2px;
+}
+
+@media (max-width: 1023px) {
+  .root [data-lp-part="form"] form {
+    padding: 40px;
+  }
+}
+
+@media (max-width: 767px) {
+  .root [data-lp-part="form"] form {
+    padding: 28px 18px;
+  }
+}
+
+/* ===== 取引条件ページ: 表を白い面に載せる ===== */
+
+.root [data-lp-part="terms"] [data-lp-part="data-table"] {
+  max-width: 800px;
+  padding: 8px 18px;
+  border: 1px solid var(--lx-line);
+  border-radius: 20px;
   background: #ffffff;
-  box-shadow: var(--lx-shadow);
 }
 
-.weekSvg {
-  display: block;
+.root [data-lp-part="terms"] dd {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .root [data-lp-part="terms"] [data-lp-part="data-table"] {
+    padding: 8px 32px;
+  }
+}
+
+/* ===== ヒーロー図: ①貴社のルールを設定 → ②シフトを自動作成（2ステップ）。装飾・抽象図。寸法は固定（CLS 0） ===== */
+
+.sp {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   width: 100%;
-  height: auto;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 28px 24px;
+  border-radius: 28px;
+  background-color: var(--lx-soft);
+  background-image:
+    linear-gradient(var(--deco-rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--deco-rule) 1px, transparent 1px);
+  background-position: -1px -1px;
+  background-size: 24px 24px;
 }
 
-.pill {
-  position: absolute;
-  padding: 6px 12px;
+@media (max-width: 767px) {
+  .sp {
+    width: auto;
+    margin-inline: calc(var(--lx-gutter) * -0.5);
+    padding: 18px 12px;
+    border-radius: 20px;
+  }
+}
+
+.spStep {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  height: 24px;
+  margin-bottom: 10px;
+  color: var(--lx-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.spNum {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--lx-primary);
+  color: var(--lx-on-primary);
+  font-family: var(--lx-font-num);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+
+.spLink {
+  align-self: center;
+  width: 2px;
+  height: 24px;
+  margin: 6px 0;
+  background: repeating-linear-gradient(to bottom, var(--lx-line-strong) 0 3px, transparent 3px 7px);
+}
+
+.spRules {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.spRule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
   border: 1.5px solid var(--lx-primary);
   border-radius: 999px;
   background: #ffffff;
   color: var(--lx-link);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.4;
-  white-space: nowrap;
+  line-height: 1.5;
 }
 
-.pill1 {
-  top: -2px;
-  right: 8px;
-  transform: rotate(-3deg);
-}
-
-.pill2 {
-  bottom: -2px;
-  left: 8px;
-  transform: rotate(2deg);
-}
-
-.pill3 {
-  right: 4px;
-  bottom: 36px;
-  transform: rotate(-2deg);
-}
-
-@media (min-width: 1024px) {
-  .pill1 {
-    right: -8px;
-  }
-
-  .pill2 {
-    left: -8px;
-  }
-
-  .pill3 {
-    right: -12px;
+@media (max-width: 767px) {
+  .spRule {
+    padding: 5px 12px;
+    font-size: 13px;
   }
 }
 
-/* モーション: バーが列ごとに下から1回だけ入る。ループはしない */
-@media (prefers-reduced-motion: no-preference) {
-  .bar {
-    animation: shiftRise 360ms ease-out both;
-    animation-delay: calc(var(--i, 0) * 70ms);
-  }
+.spRule::before {
+  content: "";
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--lx-primary);
+}
 
-  .pill {
-    animation: shiftPill 280ms ease-out both;
-    animation-delay: 520ms;
+.spCard {
+  position: relative;
+  padding: 20px 20px 22px;
+  border: 1px solid var(--lx-line);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: var(--lx-shadow);
+}
+
+@media (max-width: 767px) {
+  .spCard {
+    padding: 14px 12px 16px;
   }
 }
 
-@keyframes shiftRise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
+.spGrid {
+  display: grid;
+  grid-template-columns: 18px repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+}
 
-  to {
-    opacity: 1;
-    transform: none;
+@media (max-width: 767px) {
+  .spGrid {
+    gap: 4px;
   }
 }
 
-@keyframes shiftPill {
-  from {
-    opacity: 0;
-  }
+.spDay {
+  height: 18px;
+  color: var(--lx-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
 
-  to {
-    opacity: 1;
+.spRowHead {
+  color: var(--lx-text-sub);
+  font-family: var(--lx-font-num);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+
+.spCell {
+  height: 30px;
+  border-radius: 6px;
+}
+
+@media (max-width: 767px) {
+  .spCell {
+    height: 24px;
   }
+}
+
+.spCell[data-cell="a"] {
+  background: var(--deco-cell-a);
+}
+
+.spCell[data-cell="b"] {
+  background: var(--deco-cell-b);
+}
+
+.spCell[data-cell="."] {
+  border: 1px dashed var(--lx-line);
 }

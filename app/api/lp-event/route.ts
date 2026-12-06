@@ -11,7 +11,7 @@ const ALLOWED_STORES = ["appstore", "googleplay"] as const;
 
 // 検証用LP（app/service/products/_lp）のイベント。A/B のイベントとは lp の有無で見分ける
 const ALLOWED_VALIDATION_TYPES = ["view", "cta_click", "form_start", "submit"] as const;
-const ALLOWED_CTA_POSITIONS = ["header", "hero", "solution", "pricing", "band", "sticky"] as const;
+const ALLOWED_CTA_POSITIONS = ["header", "hero", "solution", "pricing", "band", "sticky", "bespoke"] as const;
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"] as const;
 
 /** utm など任意文字列は、長さと制御文字を落としてから外部に流す */

@@ -1,0 +1,1716 @@
+/*
+ * データ駆動の共通部品（shift / deadline / billing）の骨格（既存サービスとの違い、行対応の表、線引き、最初の対象、
+ * AIオプション、料金、注意のまとめ枠、フォームの任意チェック）。
+ * 色はトークン（--lx-*）だけを参照し、LPごとの見た目は theme-*.module.css が data-lp-part で上書きする。
+ * billing の見た目は、この骨格の既定値（トークン未定義時のフォールバックを含む）で決まる。
+ */
+
+/* 数字は Inter の等幅数字で桁をそろえる */
+.priceNum,
+.tierNum,
+.termsNum,
+.reasonMark {
+  font-family: var(--lx-font-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* 「（プレミアム）」「（任意）」など、末尾の補足を一段控えめに */
+.planNote {
+  color: var(--lx-text-muted);
+  font-size: 13px;
+}
+
+/* ===== 理由3点 ===== */
+
+.reasonList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 40px;
+}
+
+@media (min-width: 1024px) {
+  .reasonList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.reasonItem {
+  min-width: 0;
+  padding: 24px 20px;
+  border: 1px solid var(--deco-rule);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: inset 0 4px 0 var(--lx-primary);
+}
+
+.reasonIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--deco-rule);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--lx-primary);
+}
+
+.reasonBody {
+  min-width: 0;
+  margin-top: 14px;
+}
+
+.reasonMark {
+  display: block;
+  color: var(--lx-link);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.reasonTitle {
+  margin-top: 10px;
+  color: var(--lx-text);
+  font-family: var(--lx-font-body);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.55;
+  font-feature-settings: "palt" 1;
+  word-break: auto-phrase;
+}
+
+.reasonText {
+  margin-top: 10px;
+  color: var(--lx-text-sub);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .reasonItem {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+    padding: 28px 32px;
+  }
+
+  .reasonBody {
+    margin-top: 4px;
+  }
+}
+
+@media (min-width: 768px) {
+  .reasonText {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .reasonItem {
+    padding: 32px 28px;
+  }
+
+  .reasonTitle {
+    font-size: 20px;
+  }
+}
+
+/* ===== 解決のしかた: 行対応の表 ===== */
+
+.layerRows {
+  width: 100%;
+  margin-top: 40px;
+  border-collapse: separate;
+  border-spacing: 0 12px;
+  table-layout: fixed;
+}
+
+.layerHead {
+  width: calc(50% - 24px);
+  padding: 0 24px 4px;
+  color: var(--lx-text);
+  font-family: var(--lx-font-body);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.layerHead::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border: 2px solid var(--lx-primary);
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+.layerHead[data-col="custom"] {
+  color: var(--lx-link);
+}
+
+.layerHead[data-col="custom"]::before {
+  border-width: 1px;
+  background: var(--lx-soft);
+}
+
+.layerHeadSub {
+  display: block;
+  color: var(--lx-text-muted);
+  font-family: var(--lx-font-body);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.layerPlusCell {
+  width: 48px;
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.rowPlus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--lx-primary);
+  color: #ffffff;
+  font-family: var(--lx-font-num);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.layerBase,
+.layerCustom {
+  padding: 20px 24px;
+  font-size: 16px;
+  line-height: 1.75;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.layerBase {
+  border: 1px solid var(--lx-line);
+  border-radius: 12px 0 0 12px;
+  background: #ffffff;
+}
+
+.layerCustom {
+  border: 1px solid var(--deco-rule);
+  border-radius: 0 12px 12px 0;
+  background: var(--lx-soft);
+  color: var(--lx-text);
+}
+
+.layerCustomList li + li {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--lx-dash-soft, #b9d3c6);
+}
+
+/* SP: 表を1行ずつのカードにする（横スクロールさせない） */
+@media (max-width: 767px) {
+  .layerRows,
+  .layerRows thead,
+  .layerRows tbody,
+  .layerRows tr,
+  .layerRows th,
+  .layerRows td {
+    display: block;
+  }
+
+  .layerRows thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .layerRow {
+    margin-bottom: 12px;
+    border: 1px solid var(--lx-line);
+    border-radius: 12px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .layerBase,
+  .layerCustom {
+    border: 0;
+    border-radius: 0;
+    font-size: 15px;
+  }
+
+  .layerBase {
+    padding: 16px 16px 14px;
+  }
+
+  .layerCustom {
+    padding: 18px 16px 16px;
+  }
+
+  .layerBase::before,
+  .layerCustom::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--lx-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .layerCustom::before {
+    color: var(--lx-link);
+  }
+
+  .layerRow .layerPlusCell {
+    display: flex;
+    justify-content: center;
+    width: auto;
+    height: 0;
+    border-top: 1px dashed var(--lx-line);
+  }
+
+  .layerRow .rowPlus {
+    position: relative;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    margin-top: -14px;
+    font-size: 16px;
+  }
+}
+
+/* ===== データの扱い: 注意事項のまとめ枠 ===== */
+
+.noticeGroup {
+  padding: 20px 18px;
+  border: 1px solid var(--lx-primary);
+  border-radius: 16px;
+  background: var(--lx-soft);
+}
+
+@media (min-width: 768px) {
+  .noticeGroup {
+    padding: 28px 32px;
+  }
+}
+
+.noticeGroupTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--lx-text);
+  font-family: var(--lx-font-body);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.boundaryIcon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  /* 既定は billing の「実線＝お手伝いする範囲／点線＝今の方法のまま」。テーマが --lx-notice-icon で差し替える */
+  background: var(
+      --lx-notice-icon,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect x='2' y='2' width='17' height='17' rx='3' fill='%23FFFFFF' stroke='%231E6B52' stroke-width='2'/%3E%3Crect x='13' y='13' width='17' height='17' rx='3' stroke='%237D7465' stroke-width='1.75' stroke-dasharray='3 2.5'/%3E%3C/svg%3E")
+    )
+    center / 28px 28px no-repeat;
+}
+
+.noticeGroupList {
+  margin-top: 8px;
+}
+
+.noticeGroupList li {
+  padding: 16px 0;
+}
+
+.noticeGroupList li + li {
+  border-top: 1px dashed var(--lx-dash-soft, #b9d3c6);
+}
+
+.noticeGroupList li:last-child {
+  padding-bottom: 0;
+}
+
+.noticeGroupLabel {
+  color: var(--lx-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.noticeGroupBody {
+  margin-top: 4px;
+  color: var(--lx-text-sub);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+/* ===== 料金 ===== */
+
+.priceSub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 56px;
+}
+
+.priceSubFirst {
+  margin-top: 40px;
+}
+
+.priceSubTitle {
+  position: relative;
+  padding-left: 14px;
+  color: var(--lx-text);
+  font-family: var(--lx-font-body);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.55;
+  font-feature-settings: "palt" 1;
+}
+
+.priceSubTitle::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 4px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 2px;
+  background: var(--lx-primary);
+}
+
+.priceSubAside {
+  color: var(--lx-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+  .priceSubTitle {
+    font-size: 19px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .priceSubTitle {
+    font-size: 20px;
+  }
+}
+
+/* (a) 初期費用のプラン3枚（料金表は本文案のまま。バッジ・包含の印は出さない） */
+.planGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+
+@media (min-width: 1024px) {
+  .planGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.plan {
+  position: relative;
+  min-width: 0;
+  padding: 28px 20px 24px;
+  border: 1px solid var(--lx-line);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: var(--lx-shadow);
+}
+
+@media (min-width: 1024px) {
+  .plan {
+    padding: 36px 28px 28px;
+  }
+}
+
+/* タブレット: 左に名前・金額、右に内容 */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .plan {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-areas:
+      "name   label"
+      "amount list"
+      ".      list";
+    column-gap: 32px;
+    align-content: start;
+    padding: 32px 28px 28px;
+  }
+
+  .planName {
+    grid-area: name;
+  }
+
+  .priceAmount {
+    grid-area: amount;
+  }
+
+  .planRule {
+    display: none;
+  }
+
+  .includesLabel {
+    grid-area: label;
+  }
+
+  .planList {
+    grid-area: list;
+  }
+}
+
+.planName {
+  color: var(--lx-text);
+  font-family: var(--lx-font-body);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+@media (min-width: 1024px) {
+  .planName {
+    font-size: 20px;
+  }
+}
+
+.priceAmount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 4px;
+  row-gap: 2px;
+  margin-top: 8px;
+  color: var(--lx-link);
+}
+
+.priceNum {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .priceNum {
+    font-size: 36px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .priceNum {
+    font-size: 40px;
+  }
+}
+
+/* 「¥」は数字の直前に詰めて置く（flex の column-gap の分を戻す） */
+.priceYen {
+  margin-right: -2px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.priceTax {
+  color: var(--lx-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.planRule {
+  margin: 18px 0 14px;
+  border: 0;
+  border-top: 1px dashed var(--lx-line);
+}
+
+.includesLabel {
+  color: var(--lx-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.planList li {
+  position: relative;
+  padding: 6px 0 6px 18px;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.planList li::before {
+  content: "";
+  position: absolute;
+  top: 1.05em;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--lx-primary);
+}
+
+/* (b) 月額の3段階表 ＋ (c) 含まれるもの／含まれないもの */
+.monthlyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 20px;
+}
+
+@media (min-width: 1024px) {
+  .monthlyGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+}
+
+.monthlyCol {
+  min-width: 0;
+}
+
+.monthlyCol p {
+  margin-top: 10px;
+}
+
+.tiers {
+  width: 100%;
+  border: 1px solid var(--lx-line);
+  border-radius: 12px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.tiers thead th {
+  padding: 10px 16px;
+  background: var(--lx-bg-alt);
+  color: var(--lx-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.tiers thead .tierAmountHead {
+  text-align: right;
+}
+
+.tiers tbody th,
+.tiers tbody td {
+  height: 60px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--lx-line);
+  vertical-align: middle;
+}
+
+@media (min-width: 768px) {
+  .tiers thead th {
+    padding: 10px 20px;
+    font-size: 13px;
+  }
+
+  .tiers tbody th,
+  .tiers tbody td {
+    padding: 16px 20px;
+  }
+}
+
+.tierLabel {
+  color: var(--lx-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tierBars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  margin-right: 10px;
+  vertical-align: -1px;
+}
+
+.tierBar {
+  width: 4px;
+  border-radius: 1px;
+  background: var(--deco-rule);
+}
+
+.tierBar:nth-child(1) {
+  height: 6px;
+}
+
+.tierBar:nth-child(2) {
+  height: 10px;
+}
+
+.tierBar:nth-child(3) {
+  height: 14px;
+}
+
+.tierBar[data-on="true"] {
+  background: var(--lx-primary);
+}
+
+.tierAmountCell {
+  text-align: right;
+}
+
+.tierAmount {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--lx-text);
+  white-space: nowrap;
+}
+
+.tierNum {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+@media (min-width: 1024px) {
+  .tierNum {
+    font-size: 26px;
+  }
+}
+
+.tierYen {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.monthlyDl {
+  min-width: 0;
+  border-bottom: 1px solid var(--lx-line);
+}
+
+.monthlyRow {
+  padding: 14px 4px;
+  border-top: 1px solid var(--lx-line);
+}
+
+.monthlyRow dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lx-text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.monthlyRow dd {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+/* 範囲の記号: 実線＝含まれる（お手伝いする範囲）、点線＝含まれない（今の方法のまま） */
+.monthlyRow[data-boundary] dt::before {
+  content: "";
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.monthlyRow[data-boundary="inside"] dt::before {
+  border: 2px solid var(--lx-primary);
+}
+
+.monthlyRow[data-boundary="outside"] dt::before {
+  border: 1.5px dashed var(--lx-line-strong);
+}
+
+.monthlyRow[data-boundary="outside"] dd {
+  color: var(--lx-text);
+  font-weight: 700;
+}
+
+/* (d) ご契約の条件 */
+.conditions {
+  margin-top: 16px;
+  padding: 18px 16px;
+  border: 1px solid var(--lx-line);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+@media (min-width: 768px) {
+  .conditions {
+    padding: 20px 24px;
+  }
+}
+
+.conditions li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.conditions li + li {
+  margin-top: 6px;
+}
+
+.conditions li::before {
+  content: "";
+  position: absolute;
+  top: 0.75em;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--lx-text-muted);
+}
+
+/* 料金表の外（AIオプション）の行は、点線の小四角（AIオプションの箱と同じ記号） */
+.conditions li[data-kind="outside"]::before {
+  top: 0.62em;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border: 1.5px dashed var(--lx-line-strong);
+  border-radius: 2px;
+  background: transparent;
+}
+
+/* (e) 料金内の注意枠 */
+.priceNotice {
+  margin-top: 32px;
+}
+
+.priceNotice > div {
+  margin-top: 0;
+}
+
+/* ===== 取引条件ページ ===== */
+
+.termsStrong {
+  font-weight: 700;
+}
+
+.termsNum {
+  font-weight: 600;
+}
+
+/* ===== 共通の小物 ===== */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ===== お手伝いする範囲・設計上の線引き ===== */
+
+.boundaryGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 40px;
+}
+
+@media (min-width: 768px) {
+  .boundaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.boundaryCol {
+  min-width: 0;
+  padding: 22px 18px;
+  border-radius: var(--lx-radius-lg);
+  background: var(--lx-surface);
+}
+
+@media (min-width: 768px) {
+  .boundaryCol {
+    padding: 28px;
+  }
+}
+
+.boundaryCol[data-kind="can"] {
+  border: 2px solid var(--lx-primary);
+}
+
+.boundaryCol[data-kind="cannot"] {
+  border: 1.5px dashed var(--lx-line-strong);
+  background: transparent;
+}
+
+.boundaryTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--lx-text);
+  font-family: var(--lx-font-body);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.boundaryCol[data-kind="can"] .boundaryTitle {
+  color: var(--lx-link);
+}
+
+.boundaryBox {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--lx-surface);
+}
+
+.boundaryCol[data-kind="can"] .boundaryBox {
+  border: 2px solid var(--lx-primary);
+}
+
+.boundaryCol[data-kind="cannot"] .boundaryBox {
+  border: 1.5px dashed var(--lx-line-strong);
+  background: transparent;
+}
+
+.boundaryList {
+  margin-top: 8px;
+}
+
+.boundaryList li {
+  position: relative;
+  padding: 12px 0 12px 34px;
+  color: var(--lx-text);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.boundaryCol[data-kind="cannot"] .boundaryList li {
+  color: var(--lx-text-sub);
+}
+
+.boundaryList li + li {
+  border-top: 1px dashed var(--lx-dash-soft, var(--lx-line));
+}
+
+@media (min-width: 768px) {
+  .boundaryList li {
+    font-size: 16px;
+  }
+}
+
+/* 印: できること＝塗りの円＋✓、お約束しないこと＝中抜きの円＋×（色だけに頼らない） */
+.boundaryMark {
+  position: absolute;
+  top: 13px;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+.boundaryCol[data-kind="can"] .boundaryMark {
+  background: var(--lx-primary);
+}
+
+.boundaryCol[data-kind="can"] .boundaryMark::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 8px;
+  width: 5px;
+  height: 10px;
+  border: solid #ffffff;
+  border-width: 0 2.2px 2.2px 0;
+  transform: rotate(45deg);
+}
+
+.boundaryCol[data-kind="cannot"] .boundaryMark {
+  border: 1.5px solid var(--lx-line-strong);
+  background: var(--lx-surface);
+}
+
+.boundaryCol[data-kind="cannot"] .boundaryMark::before,
+.boundaryCol[data-kind="cannot"] .boundaryMark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 1.8px;
+  margin: -0.9px 0 0 -4.5px;
+  border-radius: 1px;
+  background: var(--lx-text-muted);
+  transform: rotate(45deg);
+}
+
+.boundaryCol[data-kind="cannot"] .boundaryMark::after {
+  transform: rotate(-45deg);
+}
+
+/* 線引きの文（A・E）: 枠の見出しが太字の1文、その下に補足の文。印の分だけ字下げして見出しの文字にそろえる */
+.boundaryStatement .boundaryTitle {
+  align-items: flex-start;
+}
+
+.boundaryStatement .boundaryBox {
+  margin-top: 3px;
+}
+
+.boundaryStatementBody {
+  margin-top: 10px;
+  padding-left: 32px;
+  color: var(--lx-text);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+@media (min-width: 768px) {
+  .boundaryStatementBody {
+    font-size: 16px;
+  }
+}
+
+.boundaryNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  color: var(--lx-text-sub);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.boundaryNoteIcon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  background: var(--lx-notice-icon, none) center / 24px 24px no-repeat;
+}
+
+/* ===== 最初の対象 ===== */
+
+.targetGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.targetMain {
+  min-width: 0;
+}
+
+.targetBody {
+  max-width: 34em;
+  margin-top: 16px;
+  color: var(--lx-text);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+@media (min-width: 768px) {
+  .targetBody {
+    font-size: 16px;
+  }
+}
+
+.targetChips {
+  min-width: 0;
+  margin-top: 24px;
+  padding: 20px 16px;
+  border: 1px solid var(--deco-rule, var(--lx-line));
+  border-radius: var(--lx-radius-lg);
+  background: var(--lx-surface);
+}
+
+@media (min-width: 768px) {
+  .targetChips {
+    padding: 24px;
+  }
+}
+
+.targetChipsLabel {
+  color: var(--lx-text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.targetChipList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.targetChip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 12px;
+  border-radius: var(--lx-radius-sm);
+  background: var(--lx-soft);
+  color: var(--lx-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.targetChip svg {
+  flex-shrink: 0;
+  color: var(--lx-primary);
+}
+
+.targetCard {
+  min-width: 0;
+  margin-top: 32px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-radius-lg);
+  background: var(--lx-surface);
+  box-shadow: var(--lx-shadow, none);
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .targetCard {
+    max-width: 880px;
+  }
+}
+
+.targetTable {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.targetTable thead th {
+  padding: 12px 24px;
+  background: var(--lx-soft);
+  color: var(--lx-text-sub);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.targetTable thead th:first-child {
+  width: 38%;
+}
+
+.targetTable tbody tr {
+  border-top: 1px solid var(--lx-line);
+}
+
+.targetTable tbody th,
+.targetTable tbody td {
+  padding: 18px 24px;
+  font-size: 16px;
+  line-height: 1.75;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.targetRowHead {
+  color: var(--lx-text);
+  font-weight: 700;
+}
+
+.targetRowHead svg {
+  margin-right: 10px;
+  color: var(--lx-primary);
+  vertical-align: -6px;
+}
+
+.targetPeriodCell {
+  color: var(--lx-text);
+}
+
+.targetDue {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: 1.5px solid var(--deco-ink, var(--lx-text));
+  border-radius: 2px;
+  background: var(--deco-due, var(--lx-primary));
+}
+
+.targetPeriod {
+  font-family: var(--lx-font-num);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.targetDetail {
+  display: block;
+  margin-top: 2px;
+  color: var(--lx-text-sub);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* SP: 行ごとのブロック。数字の直前に必ず列名（一般的な法定期限）が来るようにする */
+@media (max-width: 767px) {
+  .targetTable,
+  .targetTable thead,
+  .targetTable tbody,
+  .targetTable tr,
+  .targetTable th,
+  .targetTable td {
+    display: block;
+  }
+
+  .targetTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .targetTable tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .targetTable tbody th {
+    padding: 16px 18px 4px;
+    font-size: 15px;
+  }
+
+  .targetTable tbody td {
+    padding: 0 18px 16px;
+    font-size: 15px;
+  }
+
+  .targetPeriodCell::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--lx-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.7;
+  }
+}
+
+.targetNote {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 18px;
+  border-top: 1px dashed var(--lx-dash-soft, var(--lx-line));
+  background: var(--lx-soft);
+  color: var(--lx-text-sub);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+@media (min-width: 768px) {
+  .targetNote {
+    padding: 18px 24px;
+    font-size: 15px;
+  }
+}
+
+.targetNoteIcon {
+  width: 24px;
+  height: 24px;
+  background: var(--lx-target-note-icon, none) center / 24px 24px no-repeat;
+}
+
+.targetSecondary {
+  margin-top: 20px;
+  color: var(--lx-text-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* ===== AIオプション（カスタマイズの例より目立たない、点線＝料金表の外の箱） ===== */
+
+.aiOption {
+  max-width: 760px;
+  margin-top: 40px;
+  padding: 20px 16px;
+  border: 1.5px dashed var(--lx-line-strong);
+  border-radius: var(--lx-radius-lg);
+}
+
+@media (min-width: 768px) {
+  .aiOption {
+    padding: 24px 28px;
+  }
+}
+
+.aiHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.aiTitle {
+  color: var(--lx-text);
+  font-family: var(--lx-font-body);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+@media (min-width: 768px) {
+  .aiTitle {
+    font-size: 17px;
+  }
+}
+
+.aiTag {
+  padding: 2px 10px;
+  border: 1px solid var(--lx-line-strong);
+  border-radius: 999px;
+  background: var(--lx-surface);
+  color: var(--lx-text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.aiLead {
+  margin-top: 10px;
+  color: var(--lx-text-sub);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.aiItems {
+  margin-top: 8px;
+}
+
+.aiItems li {
+  position: relative;
+  padding-left: 18px;
+  color: var(--lx-text-sub);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.aiItems li + li {
+  margin-top: 4px;
+}
+
+.aiItems li::before {
+  content: "";
+  position: absolute;
+  top: 0.72em;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid var(--lx-line-strong);
+  border-radius: 50%;
+}
+
+.aiItemNote {
+  margin-top: 6px;
+  padding-left: 18px;
+  color: var(--lx-text-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.aiTerms {
+  margin-top: 14px;
+}
+
+.aiBoundary {
+  position: relative;
+  min-height: 20px;
+  padding-left: 30px;
+  color: var(--lx-text);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.aiBoundary::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  background: var(
+      --lx-notice-icon,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Crect x='2' y='2' width='17' height='17' rx='3' fill='%23FFFFFF' stroke='%231E6B52' stroke-width='2'/%3E%3Crect x='13' y='13' width='17' height='17' rx='3' stroke='%237D7465' stroke-width='1.75' stroke-dasharray='3 2.5'/%3E%3C/svg%3E")
+    )
+    center / 20px 20px no-repeat;
+}
+
+/* 費用の一文は必ず読ませる（色は変えず太さだけ） */
+.aiPrice {
+  margin-top: 6px;
+  color: var(--lx-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+.aiClosing {
+  margin-top: 10px;
+  color: var(--lx-text-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* ===== 料金: 表の見出し行（deadline の PC のみテーマで表示） ===== */
+
+.planHead {
+  display: none;
+}
+
+/* ===== フォーム: 任意チェック「AIオプションにも関心がある」（他の任意項目と同じ重み） ===== */
+
+.aiCheck {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--lx-line-strong);
+  border-radius: var(--lx-input-radius);
+  background: var(--lx-surface);
+  color: var(--lx-text);
+  font-size: 15px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.aiCheck input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--lx-primary);
+  cursor: pointer;
+}
+
+/* 選択時は枠の太さを変えずに（box-shadow で）主色の枠に見せる */
+.aiCheck[data-on="true"] {
+  border-color: var(--lx-primary);
+  background: var(--lx-soft);
+  box-shadow: inset 0 0 0 1px var(--lx-primary);
+}
+
+.aiCheck:focus-within {
+  outline: 2px solid var(--lx-focus);
+  outline-offset: 2px;
+}
+
+.aiCheckHelp {
+  margin-top: -2px;
+}
+
+/* ===== 見出しの2行目の補足（LpSectionHeading の sub。同じ H2 の中） ===== */
+
+.h2Sub {
+  display: block;
+  margin-top: 6px;
+  color: var(--lx-link);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+  .h2Sub {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .h2Sub {
+    font-size: 17px;
+  }
+}
+
+/* ===== 最初の対象・こんな現場に: 末尾の CTA ===== */
+
+.targetCta {
+  min-width: 0;
+}
+
+.targetCta > div {
+  margin-top: 32px;
+}
+
+/* ===== どう解決するか（手順・2ステップ）。SP 1列＋縦の点線 / 768px〜 2列＋横の点線 ===== */
+
+.stepsLeadStrong {
+  color: var(--lx-text);
+  font-weight: 700;
+}
+
+.stepList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 32px;
+}
+
+.stepItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-radius-lg);
+  background: var(--lx-surface);
+}
+
+/* 終点（自動で作成されたシフト）だけ太い枠 */
+.stepItem[data-last="true"] {
+  padding: 17px 19px;
+  border: 2px solid var(--lx-primary);
+}
+
+.stepItem:not([data-last="true"])::after {
+  content: "";
+  position: absolute;
+  bottom: -21px;
+  left: 50%;
+  width: 2px;
+  height: 20px;
+  margin-left: -1px;
+  background: repeating-linear-gradient(to bottom, var(--lx-line-strong) 0 3px, transparent 3px 7px);
+}
+
+.stepIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--lx-radius-md);
+  background: var(--lx-soft);
+  color: var(--lx-primary);
+}
+
+.stepMain {
+  min-width: 0;
+}
+
+.stepTitle {
+  color: var(--lx-text);
+  font-family: var(--lx-font-body);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.55;
+  word-break: auto-phrase;
+}
+
+.stepNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--lx-primary);
+  color: var(--lx-on-primary);
+  font-family: var(--lx-font-num);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 2px;
+}
+
+.stepBody {
+  margin-top: 8px;
+  color: var(--lx-text-sub);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.stepsClosing {
+  max-width: 46em;
+  margin-top: 28px;
+  color: var(--lx-text);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.stepsNote {
+  max-width: 52em;
+  margin-top: 12px;
+  color: var(--lx-text-sub);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+@media (min-width: 768px) {
+  .stepList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    max-width: 880px;
+  }
+
+  .stepItem {
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 18px;
+    padding: 24px;
+  }
+
+  .stepItem[data-last="true"] {
+    padding: 23px;
+  }
+
+  /* カードの間の横の点線（カードの縦の中央） */
+  .stepItem:not([data-last="true"])::after {
+    top: 50%;
+    right: -33px;
+    bottom: auto;
+    left: auto;
+    width: 26px;
+    height: 2px;
+    margin-top: -1px;
+    margin-left: 0;
+    background: repeating-linear-gradient(to right, var(--lx-line-strong) 0 3px, transparent 3px 7px);
+  }
+
+  .stepIcon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .stepTitle {
+    font-size: 18px;
+  }
+
+  .stepsClosing {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .stepTitle {
+    font-size: 20px;
+  }
+}
+
+/* ===== このサービスの範囲に収まらないとき（個別開発のご案内） ===== */
+
+.bespokeCard {
+  min-width: 0;
+  padding: 24px 20px;
+  border: 1.5px solid var(--lx-primary);
+  border-radius: var(--lx-radius-lg);
+  background: var(--lx-surface);
+}
+
+.bespokeIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 16px;
+  border-radius: var(--lx-radius-md);
+  background: var(--lx-soft);
+  color: var(--lx-primary);
+}
+
+.bespokeMain {
+  min-width: 0;
+}
+
+.bespokeBody {
+  max-width: 36em;
+  margin-top: 12px;
+  color: var(--lx-text-sub);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.bespokeAction {
+  min-width: 0;
+}
+
+.bespokeAction > div {
+  margin-top: 20px;
+}
+
+@media (min-width: 768px) {
+  .bespokeCard {
+    padding: 32px;
+  }
+
+  .bespokeBody {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bespokeCard {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    column-gap: 28px;
+    align-items: center;
+    padding: 40px 44px;
+  }
+
+  .bespokeIcon {
+    margin-bottom: 0;
+  }
+
+  .bespokeAction > div {
+    align-items: center;
+    min-width: 280px;
+    margin-top: 0;
+  }
+
+  .bespokeAction > div > p {
+    font-size: 12px;
+    text-align: center;
+  }
+}

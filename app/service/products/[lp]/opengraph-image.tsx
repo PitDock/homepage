@@ -5,7 +5,7 @@ import { lpStaticParams } from "../_lp/access";
 import { lpIdFromSlug } from "../_lp/config";
 import { LP_CONTENT } from "../_lp/data/common";
 
-// 検証用LPごとの個別OGP。見出し・サブコピーは _lp/data/{shift,deadline,attendance}.ts の ogp、
+// 検証用LPごとの個別OGP。見出し・サブコピーは _lp/data/{shift,deadline,billing}.ts の ogp、
 // 色と装飾はLPのテーマに合わせる（lib/og/render-lp.tsx）
 export const alt = OG_ALT;
 export const size = OG_SIZE;

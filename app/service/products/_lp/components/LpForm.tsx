@@ -5,8 +5,18 @@ import { AgentNotice, HoneypotField, useFormGuard } from "../../../../components
 import { getStoredUtm, sendValidationLpEvent } from "../../../../../lib/ab/lp-event";
 import { INQUIRY_URL } from "../../../../components/site/links";
 import type { LpId } from "../config";
-import { CTA_LABEL, EMPLOYEE_OPTIONS, METHOD_OPTIONS } from "../data/common";
+import {
+  AI_INTEREST_LABEL,
+  CONTACT_METHOD_LABEL,
+  CONTACT_METHOD_OPTIONS,
+  CTA_LABEL,
+  DEFAULT_SIZE_FIELD,
+  METHOD_OPTIONS,
+  PREFERRED_DATE_LABEL,
+} from "../data/common";
+import type { LpSizeField } from "../data/types";
 import lp from "./lp.module.css";
+import f from "./parts.module.css";
 
 /* インラインSVG（/contact と同じ。外部ライブラリは使わない） */
 const svgProps = {
@@ -54,7 +64,11 @@ type FormState = {
   employees: string;
   methods: string[];
   concern: string;
+  /** 任意の「希望の連絡方法」（1つ選ぶ。未選択は空文字） */
+  contactMethod: string;
   preferredDate: string;
+  /** 任意のチェック「AIオプションにも関心がある」（aiInterest のLPだけ表示） */
+  aiInterest: boolean;
   privacy: boolean;
 };
 
@@ -66,7 +80,9 @@ const initialForm: FormState = {
   employees: "",
   methods: [],
   concern: "",
+  contactMethod: "",
   preferredDate: "",
+  aiInterest: false,
   privacy: false,
 };
 
@@ -81,11 +97,11 @@ const EMAIL_UNDELIVERABLE_MESSAGE =
 
 const SUCCESS_STEPS = [
   "メールで日程のご相談をお送りします",
-  "オンラインで30分、お話しします",
+  "ご希望の方法で、30分お話しします",
   "当日の準備は不要です",
 ];
 
-function validateField(field: ErrorKey, state: FormState): string | undefined {
+function validateField(field: ErrorKey, state: FormState, sizeField: LpSizeField): string | undefined {
   switch (field) {
     case "name":
       return state.name.trim() ? undefined : "お名前を入力してください。";
@@ -97,7 +113,7 @@ function validateField(field: ErrorKey, state: FormState): string | undefined {
     case "industry":
       return state.industry ? undefined : "業種を選んでください。";
     case "employees":
-      return state.employees ? undefined : "従業員数を選んでください。";
+      return state.employees ? undefined : sizeField.error;
     case "methods":
       return state.methods.length > 0 ? undefined : "今の管理方法を1つ以上選んでください。";
     case "privacy":
@@ -105,10 +121,10 @@ function validateField(field: ErrorKey, state: FormState): string | undefined {
   }
 }
 
-function validateAll(state: FormState): FormErrors {
+function validateAll(state: FormState, sizeField: LpSizeField): FormErrors {
   const next: FormErrors = {};
   for (const field of ERROR_FOCUS_ORDER) {
-    const message = validateField(field, state);
+    const message = validateField(field, state, sizeField);
     if (message) next[field] = message;
   }
   return next;
@@ -117,13 +133,27 @@ function validateAll(state: FormState): FormErrors {
 type Props = {
   lp: LpId;
   industries: readonly string[];
+  /** 規模の項目（既定は従業員数（目安）） */
+  sizeField?: LpSizeField;
+  /** 任意のチェック「AIオプションにも関心がある」を出すか（AIオプションを載せているLPだけ） */
+  aiInterest?: boolean;
+  /** その補足文の差し替え（未指定なら共通の文） */
+  aiInterestHelp?: string;
 };
+
+const DEFAULT_AI_INTEREST_HELP = "料金表には含まれないご相談のオプションです。相談時に、ご関心の内容をうかがいます。";
 
 /**
  * 相談フォームと、モバイル追従CTA。
  * 追従CTAは、ファーストビュー直下のセンチネル（#lp-hero-end）を過ぎてから、フォーム（#form）が見えるまで表示する。
  */
-export default function LpForm({ lp: lpId, industries }: Props) {
+export default function LpForm({
+  lp: lpId,
+  industries,
+  sizeField = DEFAULT_SIZE_FIELD,
+  aiInterest = false,
+  aiInterestHelp = DEFAULT_AI_INTEREST_HELP,
+}: Props) {
   const [form, setForm] = useState<FormState>(initialForm);
   const [submitted, setSubmitted] = useState<FormState | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -163,7 +193,7 @@ export default function LpForm({ lp: lpId, industries }: Props) {
   const revalidate = (field: ErrorKey, state: FormState) => {
     setErrors((prev) => {
       if (!prev[field]) return prev;
-      const message = validateField(field, state);
+      const message = validateField(field, state, sizeField);
       const next = { ...prev };
       if (message) next[field] = message;
       else delete next[field];
@@ -208,7 +238,7 @@ export default function LpForm({ lp: lpId, industries }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (status === "loading") return;
-    const nextErrors = validateAll(form);
+    const nextErrors = validateAll(form, sizeField);
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       const first = ERROR_FOCUS_ORDER.find((field) => nextErrors[field]);
@@ -230,7 +260,9 @@ export default function LpForm({ lp: lpId, industries }: Props) {
           employees: form.employees,
           methods: form.methods,
           concern: form.concern,
+          contactMethod: form.contactMethod,
           preferredDate: form.preferredDate,
+          aiInterest: aiInterest && form.aiInterest,
           privacy: form.privacy,
           utm: getStoredUtm(),
           guard: getGuard(),
@@ -309,10 +341,13 @@ export default function LpForm({ lp: lpId, industries }: Props) {
                   ["会社名・屋号", submitted.company],
                   ["メールアドレス", submitted.email],
                   ["業種", submitted.industry],
-                  ["従業員数（目安）", submitted.employees],
+                  [sizeField.label, submitted.employees],
                   ["今の管理方法", submitted.methods.join("、")],
                   ["一番困っていること", submitted.concern.trim()],
-                  ["ご希望の日時", submitted.preferredDate.trim()],
+                  // チェックありのときだけ1行出す（なしのときは行を出さない）
+                  [AI_INTEREST_LABEL, aiInterest && submitted.aiInterest ? "あり" : ""],
+                  [CONTACT_METHOD_LABEL, submitted.contactMethod],
+                  [PREFERRED_DATE_LABEL, submitted.preferredDate.trim()],
                 ] as const
               )
                 .filter(([, value]) => value)
@@ -433,13 +468,25 @@ export default function LpForm({ lp: lpId, industries }: Props) {
               {errorText("industry")}
             </fieldset>
 
-            {/* 従業員数（ラジオ） */}
-            <fieldset className={lp.chipFieldset} aria-describedby={errors.employees ? "lp-employees-error" : undefined}>
+            {/* 規模（ラジオ）。既定は従業員数、billing は生徒・契約件数 */}
+            <fieldset
+              className={lp.chipFieldset}
+              aria-describedby={
+                [sizeField.help ? "lp-employees-help" : "", errors.employees ? "lp-employees-error" : ""]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
+            >
               <legend className={lp.chipLegend}>
-                従業員数（目安） <span className={lp.required}>必須</span>
+                {sizeField.label} <span className={lp.required}>必須</span>
               </legend>
+              {sizeField.help && (
+                <p className={lp.helpText} id="lp-employees-help" data-lp-part="size-help">
+                  {sizeField.help}
+                </p>
+              )}
               <div className={lp.chipGroup} data-invalid={errors.employees ? "true" : undefined}>
-                {EMPLOYEE_OPTIONS.map((value, index) => {
+                {sizeField.options.map((value, index) => {
                   const checked = form.employees === value;
                   return (
                     <label key={value} className={lp.chip} data-checked={checked ? "true" : "false"}>
@@ -524,9 +571,61 @@ export default function LpForm({ lp: lpId, industries }: Props) {
               </p>
             </div>
 
+            {aiInterest && (
+              <div className={`${lp.fieldWrap} ${lp.fullWidth}`} data-lp-part="ai-interest">
+                <label className={f.aiCheck} data-on={form.aiInterest ? "true" : undefined}>
+                  <input
+                    type="checkbox"
+                    name="aiInterest"
+                    checked={form.aiInterest}
+                    onChange={(e) => setForm({ ...form, aiInterest: e.target.checked })}
+                    aria-describedby="lp-aiInterest-help"
+                  />
+                  <span data-lp-part="ai-interest-label">
+                    AIオプションにも関心がある <span className={lp.optional}>任意</span>
+                  </span>
+                </label>
+                <p className={`${lp.helpText} ${f.aiCheckHelp}`} id="lp-aiInterest-help">
+                  {aiInterestHelp}
+                </p>
+              </div>
+            )}
+
+            {/* 希望の連絡方法（ラジオ・任意）。選び直しで外せるよう、もう一度押すと未選択に戻す */}
+            <fieldset className={lp.chipFieldset} aria-describedby="lp-contactMethod-help" data-lp-part="contact-method">
+              <legend className={lp.chipLegend}>
+                {CONTACT_METHOD_LABEL} <span className={lp.optional}>任意</span>
+              </legend>
+              <p className={lp.helpText} id="lp-contactMethod-help">
+                日程のご相談は、まずメールでお送りします。電話をご希望の場合は、そのメールで番号をうかがいます。
+              </p>
+              <div className={lp.chipGroup}>
+                {CONTACT_METHOD_OPTIONS.map((value) => {
+                  const checked = form.contactMethod === value;
+                  return (
+                    <label key={value} className={lp.chip} data-checked={checked ? "true" : "false"}>
+                      <input
+                        type="radio"
+                        name="contactMethod"
+                        className={lp.chipInput}
+                        value={value}
+                        checked={checked}
+                        onChange={() => setForm({ ...form, contactMethod: value })}
+                        onClick={() => {
+                          if (checked) setForm({ ...form, contactMethod: "" });
+                        }}
+                      />
+                      <span className={lp.chipRadioMark} aria-hidden="true" />
+                      <span>{value}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+
             <div className={`${lp.fieldWrap} ${lp.fullWidth}`}>
               <label className={lp.label} htmlFor="lp-preferredDate">
-                ご希望の日時（第3希望まで） <span className={lp.optional}>任意</span>
+                {PREFERRED_DATE_LABEL} <span className={lp.optional}>任意</span>
               </label>
               <textarea
                 id="lp-preferredDate"
@@ -581,7 +680,7 @@ export default function LpForm({ lp: lpId, industries }: Props) {
                     送信中…
                   </>
                 ) : (
-                  "無料相談を申し込む（30分・オンライン）"
+                  "無料相談を申し込む（30分）"
                 )}
               </button>
               <div>

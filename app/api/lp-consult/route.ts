@@ -5,7 +5,15 @@ import { sendLpAutoReply } from "../../../lib/mail/send-lp-auto-reply";
 import { isLikelyBot } from "../../../lib/spam/form-guard";
 import { getLpAccess } from "../../service/products/_lp/access";
 import { isLpId, lpPath } from "../../service/products/_lp/config";
-import { EMPLOYEE_OPTIONS, LP_CONTENT, METHOD_OPTIONS } from "../../service/products/_lp/data/common";
+import {
+  AI_INTEREST_LABEL,
+  CONTACT_METHOD_LABEL,
+  CONTACT_METHOD_OPTIONS,
+  LP_CONTENT,
+  METHOD_OPTIONS,
+  PREFERRED_DATE_LABEL,
+  sizeFieldFor,
+} from "../../service/products/_lp/data/common";
 
 /**
  * 検証用LP（app/service/products/_lp）の無料相談フォーム用API。
@@ -67,15 +75,26 @@ export async function POST(req: NextRequest) {
   }
   const lp = body.lp;
   const content = LP_CONTENT[lp];
+  // 規模の項目（shift / deadline / billing はLPごとの人数・件数）。許可値・通知・自動返信のラベルをLPに合わせる
+  const sizeField = sizeFieldFor(content);
 
   const name = text(body.name, 100);
   const company = text(body.company, 100);
   const email = text(body.email, 200);
   const industry = pickAllowed([body.industry], content.industries)[0] ?? "";
-  const employees = pickAllowed([body.employees], EMPLOYEE_OPTIONS)[0] ?? "";
+  const employees = pickAllowed([body.employees], sizeField.options)[0] ?? "";
   const methods = pickAllowed(body.methods, METHOD_OPTIONS);
   const concern = text(body.concern, 2000);
   const preferredDate = text(body.preferredDate, 500);
+  // 任意の「希望の連絡方法」。未選択（値なし・空文字）は可、許可値以外の値は不正として 400
+  const rawContactMethod = body.contactMethod ?? "";
+  const contactMethod = pickAllowed([rawContactMethod], CONTACT_METHOD_OPTIONS)[0] ?? "";
+  if (rawContactMethod !== "" && !contactMethod) {
+    return NextResponse.json({ error: "Invalid contactMethod" }, { status: 400 });
+  }
+  // 任意のチェック「AIオプションにも関心がある」。true のときだけ「あり」。値がない・不正な値は false（エラーにしない）
+  const showAiInterest = content.aiOption !== undefined;
+  const aiInterest = showAiInterest && body.aiInterest === true;
 
   if (!name || !company || !email || !industry || !employees || methods.length === 0 || body.privacy !== true) {
     return NextResponse.json({ error: "Required fields missing" }, { status: 400 });
@@ -124,7 +143,10 @@ export async function POST(req: NextRequest) {
         { type: "mrkdwn", text: `*メールアドレス*\n${slackSafe(email)}` },
         { type: "mrkdwn", text: `*会社名・屋号*\n${slackSafe(company)}` },
         { type: "mrkdwn", text: `*業種*\n${industry}` },
-        { type: "mrkdwn", text: `*従業員数（目安）*\n${employees}` },
+        { type: "mrkdwn", text: `*${sizeField.label}*\n${employees}` },
+        // AIオプションを載せているLPでは、比較のため「あり／なし」の両方を出す
+        ...(showAiInterest ? [{ type: "mrkdwn", text: `*${AI_INTEREST_LABEL}*\n${aiInterest ? "あり" : "なし"}` }] : []),
+        { type: "mrkdwn", text: `*${CONTACT_METHOD_LABEL}*\n${contactMethod || "（記載なし）"}` },
       ],
     },
     {
@@ -137,7 +159,7 @@ export async function POST(req: NextRequest) {
     },
     {
       type: "section",
-      text: { type: "mrkdwn", text: `*ご希望の日時*\n${preferredDate ? slackSafe(preferredDate) : "（記載なし）"}` },
+      text: { type: "mrkdwn", text: `*${PREFERRED_DATE_LABEL}*\n${preferredDate ? slackSafe(preferredDate) : "（記載なし）"}` },
     },
     {
       type: "section",
@@ -164,9 +186,12 @@ export async function POST(req: NextRequest) {
       lpTitle: content.hero.titleChunks.join(""),
       industry,
       employees,
+      employeesLabel: sizeField.label,
       methods,
       concern,
+      contactMethod,
       preferredDate,
+      aiInterest,
     });
   } catch (e) {
     console.error("[resend] lp auto-reply threw:", e);

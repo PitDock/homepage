@@ -5,14 +5,14 @@
  * （ページ・フォームAPI・OGP・取引条件ページ・計測は、すべてここから URL を作る）。
  */
 
-export const LP_IDS = ["shift", "deadline", "attendance"] as const;
+export const LP_IDS = ["shift", "deadline", "billing"] as const;
 export type LpId = (typeof LP_IDS)[number];
 
 /** URL に使う slug（仮名）。LpId（内部キー）とは別にして、URL だけを後から変えられるようにしている */
 export const LP_SLUGS: Record<LpId, string> = {
   shift: "shift",
   deadline: "deadline",
-  attendance: "attendance",
+  billing: "billing",
 };
 
 export const LP_BASE_PATH = "/service/products";
