@@ -2,16 +2,37 @@ import lp from "./lp.module.css";
 
 /**
  * 簡易ヘッダー。サービス名ラベルと「提供：PitDock株式会社」のクレジット、相談ボタンだけ。
- * PitDockのロゴ画像は使わない。ナビ・ハンバーガーは置かない。
+ * PitDockのロゴ画像は使わない（プロダクトのロゴがあるLPは、それをサービス名の代わりに出す）。ナビ・ハンバーガーは置かない。
  */
-export function LpHeader({ label, dark }: { label: string; dark?: boolean }) {
+export function LpHeader({
+  label,
+  logo,
+  dark,
+}: {
+  label: string;
+  /** プロダクトのロゴ（あれば label の代わりに出す） */
+  logo?: { src: string; width: number; height: number };
+  dark?: boolean;
+}) {
   return (
     <header className={lp.header} data-lp-part="header" data-dark={dark ? "true" : undefined}>
       <div className={lp.headerInner}>
         <div className={lp.brand}>
-          <span className={lp.brandLabel} data-lp-part="header-label">
-            {label}
-          </span>
+          {logo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- SVGをそのまま出す（最適化不要）
+            <img
+              src={logo.src}
+              alt={label}
+              width={logo.width}
+              height={logo.height}
+              className={lp.brandLogo}
+              data-lp-part="header-logo"
+            />
+          ) : (
+            <span className={lp.brandLabel} data-lp-part="header-label">
+              {label}
+            </span>
+          )}
           <a href="/" className={lp.credit} aria-label="PitDock株式会社 トップへ">
             提供：PitDock株式会社
           </a>

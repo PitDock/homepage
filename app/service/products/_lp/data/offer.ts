@@ -38,8 +38,19 @@ export type YenPlan = {
 
 export type YenTier = { label: string; yen: number; provisional: boolean };
 
+/** 初期費用を「〜円から」の1つで出す（プランを分けない。shift） */
+export type YenStartingPrice = {
+  /** 下限（円・税別） */
+  yen: number;
+  provisional: boolean;
+  /** 初期費用に含まれる主な内容 */
+  includes: string[];
+};
+
 export type YenOffer = {
+  /** 初期費用のプラン。startingPrice があるときは空 */
   plans: YenPlan[];
+  startingPrice?: YenStartingPrice;
   /** 月額（全プラン共通・税別）。3段階 */
   tiers: YenTier[];
   monthlyIncludes: string;
@@ -93,31 +104,18 @@ export const billingOffer: YenOffer = {
   refund: { provisional: true },
 };
 
-/** shift（シフト作成支援）。スタッフ数で3段階。料金表は本文案のまま */
+/** shift（シフト作成支援）。初期費用はプランを分けず「98,000円から」。月額はスタッフ数で3段階 */
 export const shiftOffer: YenOffer = {
-  plans: [
-    {
-      id: "light",
-      name: "ライト",
-      priceYen: 98000,
-      provisional: true,
-      includes: ["勤務区分・スタッフ・希望休の設定", "シフト表の作成・共有", "基本のルール違反チェック（AIなし）"],
-    },
-    {
-      id: "standard",
-      name: "スタンダード",
-      priceYen: 198000,
-      provisional: true,
-      includes: ["資格要件・連勤／休憩・必要人数などのルール設定と違反チェックの作り込み", "通知"],
-    },
-    {
-      id: "premium",
-      name: "プレミアム",
-      priceYen: 298000,
-      provisional: true,
-      includes: ["複雑なルール向けのAIシフト案作成の導入", "業務に合わせた画面・ルール追加", "運用開始の伴走"],
-    },
-  ],
+  plans: [],
+  startingPrice: {
+    yen: 98000,
+    provisional: true,
+    includes: [
+      "勤務ルールの洗い出し（要件整理）",
+      "貴社の勤務ルールに合わせた設定",
+      "スタッフ・希望休の初期登録",
+    ],
+  },
   tiers: [
     { label: "〜20名", yen: 3000, provisional: true },
     { label: "21〜60名", yen: 6000, provisional: true },
@@ -166,6 +164,7 @@ const YEN_OFFERS: YenOffer[] = [shiftOffer, deadlineOffer, billingOffer];
 function yenOfferHasProvisional(o: YenOffer): boolean {
   return (
     o.plans.some((p) => p.provisional) ||
+    o.startingPrice?.provisional === true ||
     o.tiers.some((t) => t.provisional) ||
     o.minimumTerm?.provisional === true ||
     o.refund?.provisional === true

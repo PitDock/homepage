@@ -22,6 +22,11 @@ const LOGO_SRC = `data:image/svg+xml;base64,${readFileSync(
   join(process.cwd(), "public", "brand", "logo.svg"),
 ).toString("base64")}`;
 
+/** shift はプロダクト（Kumeru）のロゴを上部に出す。ほかのLPは PitDock のロゴ */
+const KUMERU_LOGO_SRC = `data:image/svg+xml;base64,${readFileSync(
+  join(process.cwd(), "public", "brand", "kumeru", "kumeru-logo-horizontal.svg"),
+).toString("base64")}`;
+
 const LINE: CSSProperties = { display: "flex", justifyContent: "center", whiteSpace: "nowrap" };
 
 const BODY_BLOCK: CSSProperties = {
@@ -61,21 +66,15 @@ const BILLING_BOUNDARY = svgSrc(
     '<rect x="48.5" y="48.5" width="64" height="64" rx="11" stroke="#7D7465" stroke-width="3.5" stroke-dasharray="11 9"/></svg>',
 );
 
-/** shift: 人のアイコン（最終確認は人）。左下 */
-const SHIFT_HUMAN = svgSrc(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 32 32" fill="none">' +
-    '<circle cx="16" cy="16" r="14.75" fill="#FFFFFF" stroke="#1F5E7A" stroke-width="1.5"/>' +
-    '<circle cx="14" cy="12" r="4" stroke="#1F5E7A" stroke-width="2"/>' +
-    '<path d="M7 24c1.2-4 4-6 7-6s5.8 2 7 6" stroke="#1F5E7A" stroke-width="2" stroke-linecap="round"/>' +
-    '<circle cx="24" cy="22" r="6" fill="#1F5E7A"/>' +
-    '<path d="M21.3 22.2l1.8 1.8 3.4-3.6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+/** shift: 左＝バラバラの条件（散らばったマスと文字なしのチップ）。LPのヒーローのイラストと同じ考え方 */
+const SHIFT_SCATTER = svgSrc(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='240' height='340' viewBox='0 0 240 340'><rect x='12' y='18' width='44' height='44' rx='10' fill='#B9D4DF' stroke='rgba(31,94,122,0.35)' stroke-width='2' transform='rotate(-14 34 40)'/><rect x='176' y='4' width='44' height='44' rx='10' fill='#F2B48A' stroke='rgba(31,94,122,0.35)' stroke-width='2' transform='rotate(12 198 26)'/><rect x='18' y='262' width='44' height='44' rx='10' fill='#F2B48A' stroke='rgba(31,94,122,0.35)' stroke-width='2' transform='rotate(10 40 284)'/><rect x='180' y='276' width='44' height='44' rx='10' fill='#B9D4DF' stroke='rgba(31,94,122,0.35)' stroke-width='2' transform='rotate(-10 202 298)'/><g transform='rotate(-6 114.0 110)'><rect x='44' y='92' width='140' height='36' rx='18' fill='#FFFFFF' stroke='#1F5E7A' stroke-width='3'/><rect x='58' y='104' width='12' height='12' rx='3' fill='#1F5E7A'/><rect x='78' y='107' width='84' height='6' rx='3' fill='#CFE2EA'/></g><g transform='rotate(5 138.0 170)'><rect x='76' y='152' width='124' height='36' rx='18' fill='#FFFFFF' stroke='#1F5E7A' stroke-width='3'/><rect x='90' y='164' width='12' height='12' rx='3' fill='#1F5E7A'/><rect x='110' y='167' width='68' height='6' rx='3' fill='#CFE2EA'/></g><g transform='rotate(-3 105.0 226)'><rect x='30' y='208' width='150' height='36' rx='18' fill='#FFFFFF' stroke='#1F5E7A' stroke-width='3'/><rect x='44' y='220' width='12' height='12' rx='3' fill='#1F5E7A'/><rect x='64' y='223' width='94' height='6' rx='3' fill='#CFE2EA'/></g></svg>",
 );
 
-/** shift: 右上の方眼（4行×5列）。a/b は勤務の塗り、. は空き（ルール違反の警告は図に載せない） */
-const SHIFT_GRID = ["aa.ba", "b.aa.", "abbaa", ".a.bb"] as const;
-
-/** shift: 方眼のシートに重ねるラベルの文字（装飾の文字もフォントのサブセットの検査に含める） */
-const SHIFT_DRAFT_LABEL = "案";
+/** shift: 右＝「自動」の印（回る矢印）→ 組み上がったシフト（最後にあんずのマスが収まる） */
+const SHIFT_AUTO = svgSrc(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='240' height='340' viewBox='0 0 240 340'><circle cx='120' cy='44' r='42' fill='#1F5E7A'/><g transform='translate(93.6 17.6) scale(2.2)' fill='none' stroke='#FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12a7 7 0 0 1 12-4.9'/><path d='M17.5 3.5v4h-4'/><path d='M19 12a7 7 0 0 1-12 4.9'/><path d='M6.5 20.5v-4h4'/></g><path d='M120 96v30M111 117l9 11 9-11' fill='none' stroke='#1F5E7A' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/><rect x='4' y='140' width='232' height='182' rx='18' fill='#FFFFFF' stroke='#E4DCD0' stroke-width='2'/><rect x='17' y='162' width='34' height='26' rx='6' fill='#CFE2EA'/><rect x='60' y='162' width='34' height='26' rx='6' fill='#F6D3B8'/><rect x='103' y='162' width='34' height='26' rx='6' fill='#CFE2EA'/><rect x='146' y='162' width='34' height='26' rx='6' fill='#CFE2EA'/><rect x='189' y='162' width='34' height='26' rx='6' fill='#F6D3B8'/><rect x='17' y='198' width='34' height='26' rx='6' fill='#F6D3B8'/><rect x='60' y='198' width='34' height='26' rx='6' fill='#CFE2EA'/><rect x='103' y='198' width='34' height='26' rx='6' fill='#CFE2EA'/><rect x='146' y='198' width='34' height='26' rx='6' fill='#F6D3B8'/><rect x='189' y='198' width='34' height='26' rx='6' fill='#CFE2EA'/><rect x='17' y='234' width='34' height='26' rx='6' fill='#CFE2EA'/><rect x='60' y='234' width='34' height='26' rx='6' fill='#CFE2EA'/><rect x='103' y='234' width='34' height='26' rx='6' fill='#F6D3B8'/><rect x='146' y='234' width='34' height='26' rx='6' fill='#F6D3B8'/><rect x='189' y='234' width='34' height='26' rx='6' fill='#CFE2EA'/><rect x='17' y='270' width='34' height='26' rx='6' fill='#F6D3B8'/><rect x='60' y='270' width='34' height='26' rx='6' fill='#CFE2EA'/><rect x='103' y='270' width='34' height='26' rx='6' fill='#F6D3B8'/><rect x='146' y='270' width='34' height='26' rx='6' fill='#CFE2EA'/><rect x='189' y='270' width='34' height='26' rx='6' fill='#F2B48A' stroke='#1F5E7A' stroke-width='3'/></svg>",
+);
 
 /** deadline: カレンダー（左上） */
 const DEADLINE_CALENDAR = svgSrc(
@@ -107,62 +106,13 @@ function box(style: CSSProperties, key?: string): React.ReactElement {
 /** テーマごとの装飾。中央630×630の外側に置く（切り抜かれても本文に干渉しない） */
 function Decoration({ theme }: { theme: LpOgTheme }) {
   if (theme === "shift") {
-    const cell = 28;
-    const step = 38;
     return (
       <>
-        {/* 右上: 方眼を載せる白いシート（AIが作る「案」）。方眼より先に描いて後ろに置く */}
-        {box({ left: 925, top: 60, width: 220, height: 182, borderRadius: 16, background: "#FFFFFF", border: "2px solid #E4DCD0" })}
-        {/* 右上: 方眼（4行×5列） */}
-        {SHIFT_GRID.flatMap((row, r) =>
-          Array.from(row).map((c, i) => (
-            <div
-              key={`${r}-${i}`}
-              style={{
-                position: "absolute",
-                display: "flex",
-                left: 945 + i * step,
-                top: 80 + r * step,
-                width: cell,
-                height: cell,
-                borderRadius: 7,
-                background: c === "b" ? "#F6D3B8" : c === "." ? "#FFFFFF" : "#CFE2EA",
-                // satori は undefined の値を解釈できないため、空きのマスだけに枠を付ける
-                ...(c === "." ? { border: "2px solid #E4DCD0" } : {}),
-              }}
-            />
-          )),
-        )}
-        {/* シートの右上の角に「案」のラベル（枠だけ。承認済みの判子に見せない） */}
-        <div
-          style={{
-            position: "absolute",
-            left: 1121,
-            top: 42,
-            width: 44,
-            height: 44,
-            borderRadius: 10,
-            background: "#FFFFFF",
-            border: "3px solid #1F5E7A",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 24,
-            fontWeight: 700,
-            color: "#1B5570",
-            fontFamily: FONT_MIXED,
-          }}
-        >
-          {SHIFT_DRAFT_LABEL}
-        </div>
-        {/* 左上: ルールのチップ（文字なし） */}
-        {box({ left: 80, top: 92, width: 150, height: 34, borderRadius: 17, background: "#FFFFFF", border: "3px solid #1F5E7A" })}
-        {box({ left: 94, top: 103, width: 12, height: 12, borderRadius: 3, background: "#1F5E7A" })}
-        {box({ left: 110, top: 140, width: 110, height: 34, borderRadius: 17, background: "#FFFFFF", border: "3px solid #1F5E7A" })}
-        {box({ left: 124, top: 151, width: 12, height: 12, borderRadius: 3, background: "#1F5E7A" })}
-        {/* 左下: 人のアイコン（最終確認は人） */}
+        {/* 左: バラバラの条件 / 右: 自動で作成 → 組み上がったシフト（LPのヒーローのイラストに合わせる） */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={SHIFT_HUMAN} width={128} height={128} alt="" style={{ position: "absolute", left: 86, top: 448 }} />
+        <img src={SHIFT_SCATTER} width={240} height={340} alt="" style={{ position: "absolute", left: 36, top: 140 }} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={SHIFT_AUTO} width={240} height={340} alt="" style={{ position: "absolute", left: 924, top: 140 }} />
         {/* 下端: 濃い青緑の帯 */}
         {box({ left: 0, top: 610, width: 1200, height: 20, background: "#17465B" })}
       </>
@@ -226,7 +176,6 @@ export function renderLpOgImage(content: OgPageContent, theme: LpOgTheme): Image
       ...content.titleLines.map((line) => (typeof line === "string" ? line : line.map((seg) => seg.text).join(""))),
       ...(content.subLines ?? []),
       DOMAIN_LABEL,
-      ...(theme === "shift" ? [SHIFT_DRAFT_LABEL] : []),
     ],
     content.path,
   );
@@ -247,7 +196,11 @@ export function renderLpOgImage(content: OgPageContent, theme: LpOgTheme): Image
       >
         <Decoration theme={theme} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={LOGO_SRC} width={240} height={38} alt="" style={{ position: "absolute", left: 480, top: 60 }} />
+        {theme === "shift" ? (
+          <img src={KUMERU_LOGO_SRC} width={238} height={56} alt="" style={{ position: "absolute", left: 481, top: 50 }} />
+        ) : (
+          <img src={LOGO_SRC} width={240} height={38} alt="" style={{ position: "absolute", left: 480, top: 60 }} />
+        )}
         <div style={BODY_BLOCK}>
           <div
             style={{

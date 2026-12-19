@@ -18,9 +18,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ lp: string }> }): Promise<Metadata> {
   const id = lpIdFromSlug((await params).lp);
   if (!id) return {};
-  const { meta } = LP_CONTENT[id];
+  const { meta, brand } = LP_CONTENT[id];
   // 広告・SNS・DM経由の流入専用なので noindex。robots.txt では Disallow しない（noindex が読まれなくなるため）
-  return createPageMetadata({
+  const base = createPageMetadata({
     // 親（/service/products）の layout が title を文字列で持つため、ルートの template が効かない。社名はここで付ける
     title: `${meta.title} | ${SITE_NAME}`,
     absoluteTitle: true,
@@ -28,6 +28,19 @@ export async function generateMetadata({ params }: { params: Promise<{ lp: strin
     path: lpPath(id),
     noIndex: true,
   });
+  // プロダクトのロゴがあるLPは、サイト共通の代わりに専用の favicon を使う
+  if (!brand.icons) return base;
+  return {
+    ...base,
+    icons: {
+      icon: [
+        { url: brand.icons.svg, type: "image/svg+xml" },
+        { url: brand.icons.png32, sizes: "32x32", type: "image/png" },
+      ],
+      shortcut: brand.icons.png32,
+      apple: { url: brand.icons.apple, sizes: "180x180", type: "image/png" },
+    },
+  };
 }
 
 export default function LpLayout({ children }: { children: React.ReactNode }) {

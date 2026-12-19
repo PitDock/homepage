@@ -18,7 +18,7 @@ export default function LpShell({ id, children }: { id: LpId; children: React.Re
       <a className={lp.skip} href="#main">
         本文へ移動
       </a>
-      <LpHeader label={LP_CONTENT[id].brand.label} />
+      <LpHeader label={LP_CONTENT[id].brand.label} logo={LP_CONTENT[id].brand.logo} />
       <main id="main" className={lp.main}>
         {children}
       </main>

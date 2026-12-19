@@ -1,5 +1,16 @@
 import { formatYen, offer } from "../data/offer";
-import type { LpAiOption, LpBespoke, LpBoundary, LpContent, LpPricing, LpReason, LpSteps, LpTarget } from "../data/types";
+import type {
+  LpAiOption,
+  LpCompareMark,
+  LpBespoke,
+  LpBoundary,
+  LpComparison,
+  LpContent,
+  LpPricing,
+  LpReason,
+  LpSteps,
+  LpTarget,
+} from "../data/types";
 import { withPlanNote } from "./parts-base";
 import b from "./parts.module.css";
 import lp from "./lp.module.css";
@@ -140,6 +151,80 @@ export function ReasonCards({ reasons }: { reasons: NonNullable<LpContent["reaso
   );
 }
 
+/* ===== 他のツールとの比較表（shift） ===== */
+
+const MARK_LABEL: Record<LpCompareMark, string> = {
+  "◎": "特に強い",
+  "◯": "対応している",
+  "△": "制約がある",
+  "×": "対応していない",
+};
+
+function CompareCell({ cell }: { cell: { mark: LpCompareMark; text: string } }) {
+  return (
+    <>
+      <span className={b.compareMark} data-mark={cell.mark} data-lp-part="compare-mark" aria-hidden="true">
+        {cell.mark}
+      </span>
+      <span className={b.srOnly}>{MARK_LABEL[cell.mark]}：</span>
+      <span className={b.compareText}>{cell.text}</span>
+    </>
+  );
+}
+
+/**
+ * 比較表。先頭の列（このサービス）を強調する。SP では表ごと横スクロール（項目の列は左に固定）。
+ * 出典と時点の注記を必ず表の下に出す。
+ */
+export function ComparisonTable({ comparison }: { comparison: LpComparison }) {
+  const [own, ...others] = comparison.columns;
+  return (
+    <Section part="comparison">
+      <LpSectionHeading lead={comparison.lead}>{comparison.heading}</LpSectionHeading>
+      <div className={b.compareScroll} role="region" aria-label={`${comparison.heading}（横にスクロールできます）`} tabIndex={0}>
+        <table className={b.compare} data-lp-part="compare">
+          <thead>
+            <tr>
+              <td className={b.compareCorner} />
+              <th scope="col" className={b.compareOwnHead} data-lp-part="compare-own">
+                {own}
+              </th>
+              {others.map((c) => (
+                <th key={c} scope="col">
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {comparison.rows.map((row) => {
+              const [ownCell, ...otherCells] = row.cells;
+              return (
+                <tr key={row.label}>
+                  <th scope="row" className={b.compareLabel}>
+                    {row.label}
+                  </th>
+                  <td className={b.compareOwn} data-lp-part="compare-own">
+                    <CompareCell cell={ownCell} />
+                  </td>
+                  {otherCells.map((c, i) => (
+                    <td key={`${row.label}-${i}`}>
+                      <CompareCell cell={c} />
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className={`${lp.note} ${b.compareNote}`} data-lp-part="compare-note">
+        {comparison.note}
+      </p>
+    </Section>
+  );
+}
+
 /* ===== お手伝いする範囲・設計上の線引き ===== */
 
 function BoundaryBox() {
@@ -175,25 +260,25 @@ export function BoundarySection({ boundary }: { boundary: LpBoundary }) {
           ))}
         </div>
       ) : (
-        // 線引きの文。実線の枠＝お手伝いする範囲、点線の枠＝範囲の外（約束しない・行わない）
-        <ul className={b.boundaryGrid} role="list" data-lp-part="boundary-grid">
-          {boundary.statements.map((st) => (
-            <li
-              key={st.title}
-              className={`${b.boundaryCol} ${b.boundaryStatement}`}
-              data-lp-part="boundary-col"
-              data-kind={st.kind}
-            >
-              <h3 className={b.boundaryTitle}>
-                <BoundaryBox />
-                {st.title}
-              </h3>
-              <p className={b.boundaryStatementBody} data-lp-part="boundary-statement-body">
-                {st.body}
-              </p>
-            </li>
-          ))}
-        </ul>
+          // 線引きの文。実線の枠＝お手伝いする範囲、点線の枠＝範囲の外（約束しない・行わない）
+          <ul className={b.boundaryGrid} role="list" data-lp-part="boundary-grid">
+            {boundary.statements.map((st) => (
+              <li
+                key={st.title}
+                className={`${b.boundaryCol} ${b.boundaryStatement}`}
+                data-lp-part="boundary-col"
+                data-kind={st.kind}
+              >
+                <h3 className={b.boundaryTitle}>
+                  <BoundaryBox />
+                  {st.title}
+                </h3>
+                <p className={b.boundaryStatementBody} data-lp-part="boundary-statement-body">
+                  {st.body}
+                </p>
+              </li>
+            ))}
+          </ul>
       )}
       {boundary.note && (
         <p className={b.boundaryNote} data-lp-part="boundary-note">
@@ -563,6 +648,34 @@ export function TierPricing({
           ))}
         </div>
       )}
+      {o.startingPrice ? (
+        <div className={`${b.plan} ${b.planSingle}`} data-lp-part="plan" aria-labelledby="lp-price-initial">
+          <div>
+            <p className={b.priceAmount} data-lp-part="price-amount">
+              <span className={b.priceYen} data-lp-part="price-unit">
+                ¥
+              </span>
+              <span className={b.priceNum} data-lp-part="price-num">
+                {formatYen(o.startingPrice.yen)}
+              </span>
+              <span className={b.priceFrom}>〜</span>
+              <span className={b.priceTax}>（税別）</span>
+              <ProvisionalMark show={showMarks && o.startingPrice.provisional} />
+            </p>
+            {copy.startingNote && <p className={b.startingNote}>{copy.startingNote}</p>}
+          </div>
+          <div>
+            <p className={b.includesLabel} data-lp-part="plan-label">
+              {copy.includesLabel}
+            </p>
+            <ul className={b.planList} role="list" data-lp-part="plan-list">
+              {o.startingPrice.includes.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : (
       <ul className={b.planGrid} role="list" aria-labelledby="lp-price-initial" data-lp-part="plan-grid">
         {o.plans.map((plan) => (
           <li key={plan.id} className={b.plan} data-lp-part="plan">
@@ -591,6 +704,7 @@ export function TierPricing({
           </li>
         ))}
       </ul>
+      )}
       {copy.planNote && (
         <p className={lp.note} data-lp-part="plan-grid-note">
           {copy.planNote}
@@ -698,7 +812,12 @@ export function pricingRows(pricing: LpPricing, showMarks: boolean): { label: st
     },
     {
       label: "初期費用",
-      value: (
+      value: o.startingPrice ? (
+        <>
+          <span className={b.termsNum}>¥{formatYen(o.startingPrice.yen)}</span>〜（税別。要件に応じて、ご契約前にお見積りします）
+          {mark(o.startingPrice.provisional)}
+        </>
+      ) : (
         <ul>
           {o.plans.map((plan) => (
             <li key={plan.id}>

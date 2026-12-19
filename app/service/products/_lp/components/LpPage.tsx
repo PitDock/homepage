@@ -5,6 +5,7 @@ import {
   AiOptionBox,
   BespokeSection,
   BoundarySection,
+  ComparisonTable,
   ReasonCards,
   SolutionSteps,
   TargetSection,
@@ -57,6 +58,7 @@ export default function LpPage({ id, access }: { id: LpId; access: Exclude<LpAcc
       {/* 手順（どう解決するか）があるLPは、手順 → 違い の順（shift）。ないLPは お悩みの直後に違い（deadline / billing） */}
       {content.steps && <SolutionSteps steps={content.steps} />}
       {content.reasons && <ReasonCards reasons={content.reasons} />}
+      {content.comparison && <ComparisonTable comparison={content.comparison} />}
       <LayerTable content={content} />
       {content.boundary && <BoundarySection boundary={content.boundary} />}
       {content.target && <TargetSection target={content.target} />}

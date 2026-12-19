@@ -40,6 +40,21 @@ export type LpReason = {
   icon: LpReasonIcon;
 };
 
+/** 比較表の評価記号。◎＝特に強い / ◯＝対応している / △＝制約がある / ×＝対応していない */
+export type LpCompareMark = "◎" | "◯" | "△" | "×";
+
+/**
+ * 他のツールとの比較表（shift のみ）。columns の先頭がこのサービス。
+ * rows の cells は columns と同じ順・同じ数（評価記号＋短い補足）。note は出典と時点（他社の情報は変わるため必ず書く）。
+ */
+export type LpComparison = {
+  heading: string;
+  lead?: string;
+  columns: string[];
+  rows: { label: string; cells: { mark: LpCompareMark; text: string }[] }[];
+  note: string;
+};
+
 /** フォームの「規模」の項目（既定は従業員数）。LPごとにラベル・選択肢を差し替える */
 export type LpSizeField = {
   label: string;
@@ -139,8 +154,10 @@ export type LpPricing = {
     conditionsHeading: string;
     /** 料金内の注意枠（E のみ） */
     notice?: { label: string; body: string };
-    /** プラン表の直下の注記（A のみ） */
+    /** プラン表の直下の注記（任意） */
     planNote?: string;
+    /** 初期費用を「〜円から」の1つで出すとき（offer.startingPrice）の、金額の下の文 */
+    startingNote?: string;
   };
   conditions: LpCondition[];
   /** 取引条件ページの差し替え行の文言 */
@@ -150,7 +167,13 @@ export type LpPricing = {
 export type LpContent = {
   id: LpId;
   /** ヘッダーに出すサービス名ラベル（機能名。ブランド名ではない） */
-  brand: { label: string };
+  brand: {
+    label: string;
+    /** プロダクトのロゴ（あるときはヘッダーで label の代わりに画像を出す。label は代替テキストになる） */
+    logo?: { src: string; width: number; height: number };
+    /** LP専用の favicon（なければサイト共通） */
+    icons?: { svg: string; png32: string; apple: string };
+  };
   /** ヒーロー図の直下のキャプション（図は実際の画面ではないことを示す） */
   visual: { caption: string };
   meta: { title: string; description: string };
@@ -164,6 +187,8 @@ export type LpContent = {
   pains: [string, string, string] | [string, string, string, string];
   /** お悩みの直後に出す「既存サービスとの違い」ブロック（steps があるLPでは steps の直後） */
   reasons?: { heading: string; lead?: string; items: LpReason[] };
+  /** 他のツールとの比較表（あるときは reasons の位置に出す） */
+  comparison?: LpComparison;
   /** お悩みの直後に出す解決の手順（あるときは違い・機能の表の前） */
   steps?: LpSteps;
   solution: {

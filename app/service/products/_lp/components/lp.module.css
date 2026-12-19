@@ -115,6 +115,18 @@
   white-space: nowrap;
 }
 
+.brandLogo {
+  display: block;
+  width: auto;
+  height: 24px;
+}
+
+@media (min-width: 768px) {
+  .brandLogo {
+    height: 28px;
+  }
+}
+
 .credit {
   color: var(--lx-header-sub);
   font-size: 11px;

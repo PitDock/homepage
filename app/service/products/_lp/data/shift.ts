@@ -1,3 +1,4 @@
+import { lpPath } from "../config";
 import { offer, shiftOffer } from "./offer";
 import type { LpContent } from "./types";
 
@@ -8,7 +9,7 @@ const BASE_ITEMS = [
 ];
 const CUSTOM_ITEMS = [
   ["勤務区分・資格要件・必要人数・連勤/休憩などのルール設定"],
-  ["複雑なルール向けのAIシフト案作成（オプション）", "画面・項目の追加"],
+  ["画面・項目の追加"],
 ];
 
 /** スタッフ数の選択肢（月額の3段階と境界をそろえる。API の許可値と共有する） */
@@ -16,12 +17,20 @@ export const SHIFT_SIZE_OPTIONS = ["〜20名", "21〜60名", "61名〜"] as cons
 
 export const shift: LpContent = {
   id: "shift",
-  brand: { label: "シフト作成支援" },
-  visual: { caption: "イメージです（実際の画面ではありません）" },
+  brand: {
+    label: "Kumeru",
+    logo: { src: "/brand/kumeru/kumeru-logo-horizontal.svg", width: 204, height: 48 },
+    icons: {
+      svg: "/brand/kumeru/kumeru-favicon.svg",
+      png32: "/brand/kumeru/kumeru-favicon-32.png",
+      apple: "/brand/kumeru/kumeru-apple-touch-icon.png",
+    },
+  },
+  visual: { caption: "イメージ図です（実際の画面ではありません）" },
   meta: {
-    title: "複雑な勤務ルールのシフトを、自動で作成",
+    title: "Kumeru｜複雑な勤務ルールのシフトを、自動で作成",
     description:
-      "貴社の勤務区分・資格要件・連勤制限を設定すれば、ルールに沿ってシフトを自動で作成します。複雑なルール向けのAIシフト案作成（オプション）が作るのはシフトの案で、最終的なシフトは貴社で確認して決定します。無料相談（30分・オンライン）。",
+      "貴社の勤務区分・資格要件・連勤制限を設定すれば、ルールに沿ってシフトを自動で作成します。作成したシフトは、貴社で確認して決定できます。無料相談（30分・オンライン）。",
   },
   hero: {
     titleChunks: ["複雑な勤務ルールの", "シフトを、", "自動で作成します"],
@@ -43,33 +52,55 @@ export const shift: LpContent = {
     ],
     closing:
       "毎月ゼロから組む手間と、「ルールを満たしているか」を目で確認する負担を、まとめて減らします。作成したシフトは貴社で確認して決められます。",
-    note: "（複雑なルールが絡む現場では、AIがルールを踏まえてシフト案を作成するオプションもご用意します。）",
   },
-  reasons: {
+  comparison: {
     heading: "他のツールと何が違うか",
-    items: [
+    lead: "よく使われているシフト作成ツールや、Excel・紙での作成と比べました。",
+    // 他社名は出さない（記号は CEO 指示で A・S・O。対応は本文案の社内メモ）
+    columns: ["Kumeru", "他社ツールA", "他社ツールS", "他社ツールO", "Excel・紙"],
+    rows: [
       {
-        icon: "settings",
-        title: "自社の複雑なルールを、そのまま設定で表現できる。",
-        body: "汎用のシフトツールやExcelでは収まらない資格要件・連勤・必要人数のルールを、貴社のやり方に合わせて設定します。",
+        label: "スタッフが増えたときの費用",
+        cells: [
+          { mark: "◎", text: "3段階の定額。61名以上は同額" },
+          { mark: "△", text: "人数に比例して増える" },
+          { mark: "△", text: "人数に比例して増える" },
+          { mark: "◯", text: "拠点・人数の段階で増える" },
+          { mark: "◯", text: "ツール費用なし（手間は増える）" },
+        ],
       },
       {
-        icon: "handover",
-        title: "設定はこちらが代行。",
-        body: "セルフ設定を強いません。「どんなルールで回しているか」の言語化からお手伝いします。",
+        label: "初期設定の手間",
+        cells: [
+          { mark: "◎", text: "当社が代行" },
+          { mark: "△", text: "基本は貴社で設定" },
+          { mark: "△", text: "基本は貴社で設定" },
+          { mark: "△", text: "基本は貴社で設定" },
+          { mark: "×", text: "すべて自作" },
+        ],
       },
       {
-        icon: "steps",
-        title: "人数・拠点で費用が青天井にならない。",
-        // 本文案どおり。制作指示 §2「『ベース』という語を使わない」と食い違うが、本文案を優先している（A で「ベース」が出るのはここだけ）
-        body: "ベース＋定額月額なので、スタッフや店舗が増えても月額が跳ねません。",
+        label: "自社独自のルール",
+        cells: [
+          { mark: "◎", text: "貴社のルールに合わせて設定" },
+          { mark: "◯", text: "製品の設定の範囲で対応" },
+          { mark: "◯", text: "製品の設定の範囲で対応" },
+          { mark: "◯", text: "製品の設定の範囲で対応" },
+          { mark: "△", text: "自由に組めるが確認は目視" },
+        ],
       },
       {
-        icon: "sheet",
-        title: "複雑なケースはAIで。",
-        body: "ルールが複雑に絡む現場は、AIがシフト案を作成するオプションで対応します（シンプルな現場はAIなしで十分です）。",
+        label: "画面・機能の追加",
+        cells: [
+          { mark: "◎", text: "貴社に合わせて開発" },
+          { mark: "△", text: "製品の機能の範囲" },
+          { mark: "△", text: "製品の機能の範囲" },
+          { mark: "△", text: "製品の機能の範囲" },
+          { mark: "◯", text: "自作すれば可能" },
+        ],
       },
     ],
+    note: "◎ 特に強い　◯ 対応している　△ 制約がある　× 対応していない\n※ 他社ツールは、よく使われているシフト作成サービスです。評価は、2026年12月時点の各社の公開情報・比較サイトの掲載情報をもとに当社がまとめたもので、最新の内容とは異なる場合があります。",
   },
   solution: {
     heading: "できること",
@@ -91,25 +122,15 @@ export const shift: LpContent = {
     },
     cta: true,
   },
-  aiOption: {
-    heading: "AIでさらにできること（ご相談）",
-    items: [
-      "LINEやメモの自由文の希望休を、AIで希望休データに取り込む",
-      "ルール違反の理由をわかりやすく説明する",
-    ],
-    price: "料金表には含まれません（内容と費用はご相談の上で）。",
-    closing: "ご関心があれば相談時にお知らせください。",
-  },
   pricing: {
     offer: shiftOffer,
     copy: {
-      lead: "初期費用は、ご相談の内容に応じて3つのプランからお選びいただきます。月額は、スタッフ数に応じた3段階です。",
+      lead: "初期費用は、貴社の勤務ルールに合わせて決めます。月額は、スタッフ数に応じた3段階です。",
       initialHeading: "初期費用（税別）",
       initialAside: "導入時に1回",
       includesLabel: "主な内容",
-      planNote:
-        "※ AIシフト案作成は複雑なルールの現場向けのオプションです（導入範囲は相談のうえ決めます）。シンプルな現場はAIなしでご利用いただけます。",
-      monthlyHeading: "月額（全プラン共通・税別）",
+      startingNote: "要件に応じて変動します。まずはお気軽にご相談ください。",
+      monthlyHeading: "月額（税別）",
       tierColLabel: "スタッフ数",
       tierColAmount: "月額（税別）",
       tierNote: "スタッフ数の数え方（複数拠点の合計、短時間勤務の方など）は、ご相談の上で決めます。",
@@ -125,7 +146,7 @@ export const shift: LpContent = {
     terms: {
       service: "勤務ルールに沿ったシフト作成の仕組みの設定・カスタマイズの開発、およびサーバーの運用・保守。",
       serviceStrong:
-        "AIシフト案作成（オプション）が作るのはシフトの案です。人員配置基準・加算要件への適合の保証は含みません。",
+        "作成したシフトは、貴社で確認のうえ決定していただくものです。人員配置基準・加算要件への適合の保証は含みません。",
       monthlyPrefix: "スタッフ数に応じて、",
     },
   },
@@ -138,8 +159,8 @@ export const shift: LpContent = {
   notices: [
     {
       placement: "data",
-      label: "AIシフト案作成（オプション）が作るのはシフトの「案」です。",
-      body: "最終的なシフトは、貴社で内容を確認して決定してください。",
+      label: "自動で作成したシフトは、貴社で確認のうえ決定してください。",
+      body: "シフト作成の手間を減らすための仕組みです。最終的なシフトの決定は、貴社で行っていただきます。",
     },
     {
       placement: "data",
@@ -154,7 +175,7 @@ export const shift: LpContent = {
   ],
   dataNoticeTitle: "注意事項",
   bespoke: {
-    heading: "このサービスの範囲に収まらないとき",
+    heading: "Kumeruの範囲に収まらないとき",
     sub: "個別開発のご案内",
     body: "「人の確認なしで完全に自動化したい」「もっと踏み込んで作り込みたい」といったご要望は、個別開発（受託）として別途ご相談いただけます。まずは無料相談で、やりたいことをお聞かせください。",
   },
@@ -175,13 +196,11 @@ export const shift: LpContent = {
       options: SHIFT_SIZE_OPTIONS,
       error: "スタッフ数の目安を選んでください。",
     },
-    // 「料金表には含まれない」は A では不正確（プレミアムに AI シフト案作成が含まれる）なので差し替える
-    aiInterestHelp: "相談時に、ご関心の内容をうかがいます。",
   },
   faq: [],
   ogp: {
     kind: "page",
-    path: "/service/products/shift",
+    path: lpPath("shift"),
     titleLines: ["複雑な勤務ルールの", "シフトを、自動で作成します"],
     titleSize: 40,
     subLines: ["貴社の勤務区分・資格要件・連勤制限に合わせて", "無料相談（30分・オンライン）"],

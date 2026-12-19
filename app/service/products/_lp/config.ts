@@ -10,7 +10,8 @@ export type LpId = (typeof LP_IDS)[number];
 
 /** URL に使う slug（仮名）。LpId（内部キー）とは別にして、URL だけを後から変えられるようにしている */
 export const LP_SLUGS: Record<LpId, string> = {
-  shift: "shift",
+  // 内部キーは shift のまま（計測の variant lp:shift・フォームAPIの値を変えない）。URL だけプロダクト名に
+  shift: "kumeru",
   deadline: "deadline",
   billing: "billing",
 };
