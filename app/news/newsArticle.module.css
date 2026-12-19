@@ -79,6 +79,36 @@
   border-radius: 0;
 }
 
+/* 掲載広告など印刷物の画像（/news/13） */
+.adFigure {
+  margin: 0;
+  width: 100%;
+  max-width: 640px;
+}
+
+.adMat {
+  display: block;
+  padding: 24px;
+  background: var(--brand-tint);
+  border-radius: 0;
+}
+
+.adImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1588 / 1120;
+  background: var(--brand-white);
+}
+
+.adCaption {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--brand-gray);
+  text-align: left;
+}
+
 @media (max-width: 767px) {
   .body p {
     font-size: 15px;
@@ -86,5 +116,14 @@
 
   .changeTable > div {
     grid-template-columns: 1fr;
+  }
+
+  .adMat {
+    padding: 12px;
+  }
+
+  .adCaption {
+    font-size: 12px;
+    margin-top: 10px;
   }
 }
