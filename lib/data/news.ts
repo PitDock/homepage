@@ -95,11 +95,4 @@ export const news: NewsEntry[] = [
     title: "「ラジオプレス」に弊社の紹介記事「そのシステム、今の会社に合っていますか？　導入後こそ見直したい中小企業のDX」が掲載されました。",
     url: "https://radio-press.com/p01113511/",
   },
-  {
-    id: 13,
-    tags: ["協賛"],
-    date: "2026.12.19",
-    title: "BASEFOOD杯 第20回全日本学生剣道オープン大会に協賛しました",
-    url: "/news/13",
-  },
 ];
