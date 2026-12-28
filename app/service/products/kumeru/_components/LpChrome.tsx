@@ -1,4 +1,3 @@
-import { LP_TERMS_PATH } from "../_data/config";
 import { content, CTA_LABEL } from "../_data/content";
 import { HeaderFrame } from "./HeaderFrame";
 import lp from "./lp.module.css";
@@ -59,9 +58,6 @@ export function LpFooter() {
           </li>
           <li>
             <a href="/personal-info">個人情報の取り扱いについて</a>
-          </li>
-          <li>
-            <a href={LP_TERMS_PATH}>取引条件</a>
           </li>
         </ul>
       </div>

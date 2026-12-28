@@ -14,7 +14,6 @@ const routes: { path: string; lastModified: string; changeFrequency?: MetadataRo
   { path: "/service/tech-advisor", lastModified: "2026-11-03", changeFrequency: "monthly", priority: 0.9 },
   { path: "/service/products", lastModified: "2026-12-28", changeFrequency: "weekly", priority: 0.9 },
   { path: "/service/products/kumeru", lastModified: "2026-12-28", changeFrequency: "weekly", priority: 0.9 },
-  { path: "/service/products/kumeru/terms", lastModified: "2026-12-28", changeFrequency: "yearly", priority: 0.4 },
   { path: "/service/products/duosub", lastModified: "2026-10-07", changeFrequency: "weekly", priority: 0.9 },
   { path: "/service/products/duosub/terms", lastModified: "2026-11-03", changeFrequency: "yearly", priority: 0.4 },
   { path: "/service/products/safepage", lastModified: "2026-07-26", changeFrequency: "weekly", priority: 0.9 },

@@ -247,10 +247,6 @@ export const content: LpContent = {
       monthlyHeading: "月額（税別）",
       startingMonthlyNote: "従業員数や拠点数などの規模に応じて、ご契約前にお見積りします。",
     },
-    terms: {
-      service: "勤務ルールに沿ったシフト作成の仕組みの設定・カスタマイズの開発、およびサーバーの運用・保守。",
-      monthlyPrefix: "規模に応じて、",
-    },
   },
   flow: {
     heading: "導入の流れとサポート",

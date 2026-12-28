@@ -417,44 +417,6 @@
   }
 }
 
-/* ===== 定義リスト（データの扱い・取引条件） ===== */
-
-.dl {
-  border-bottom: 1px solid var(--lx-line);
-}
-
-.dlRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 16px 4px;
-  border-top: 1px solid var(--lx-line);
-}
-
-@media (min-width: 768px) {
-  .dlRow {
-    grid-template-columns: 200px minmax(0, 1fr);
-    column-gap: 24px;
-  }
-}
-
-.dt {
-  color: var(--lx-text-muted);
-  font-size: 14px;
-  line-height: 1.8;
-  font-weight: 700;
-}
-
-.dd {
-  font-size: 15px;
-  line-height: 1.9;
-  word-break: break-word;
-}
-
-.dd ul {
-  display: grid;
-  gap: 4px;
-}
-
 /* ===== 11. お問い合わせフォーム ===== */
 
 .formLead {
@@ -1015,13 +977,6 @@
   .stickySpacer {
     display: none;
   }
-}
-
-/* ===== 取引条件ページ ===== */
-
-.termsWrap {
-  max-width: 880px;
-  margin-top: 40px;
 }
 
 /* ===== レスポンシブ ===== */

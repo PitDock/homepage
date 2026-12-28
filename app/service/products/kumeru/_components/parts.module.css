@@ -4,8 +4,7 @@
  */
 
 /* 数字は Inter の等幅数字で桁をそろえる */
-.priceNum,
-.termsNum {
+.priceNum {
   font-family: var(--lx-font-num);
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: "tnum" 1, "lnum" 1;
@@ -54,12 +53,6 @@
   .priceNum { font-size: 66px; }
   .priceYen { font-size: 32px; }
   .priceFrom { font-size: 34px; }
-}
-
-/* ===== 取引条件ページ ===== */
-
-.termsNum {
-  font-weight: 600;
 }
 
 /* ===== 共通の小物 ===== */

@@ -22,7 +22,7 @@ export default function LpPage({ access }: { access: Exclude<LpAccess, "off"> })
     <LpShell overHero>
       {showMarks && (
         <ProvisionalBanner>
-          確認用の表示です。価格や取引条件に未確定の項目があり、公開できません。
+          確認用の表示です。価格に未確定の項目があり、公開できません。
         </ProvisionalBanner>
       )}
       <LpTracker />

@@ -216,34 +216,3 @@ export function PricingSection({ showMarks }: { showMarks: boolean }) {
     </Section>
   );
 }
-
-/** 取引条件ページの料金の行 */
-export function pricingRows(showMarks: boolean): { label: string; value: React.ReactNode }[] {
-  const { offer: o, terms } = content.pricing;
-  const mark = (provisional: boolean) => <ProvisionalMark show={showMarks && provisional} />;
-  return [
-    {
-      label: "役務の内容",
-      value: terms.service,
-    },
-    {
-      label: "初期費用",
-      value: (
-        <>
-          <span className={b.termsNum}>¥{formatYen(o.startingPrice.yen)}</span>〜（税別。要件に応じて、ご契約前にお見積りします）
-          {mark(o.startingPrice.provisional)}
-        </>
-      ),
-    },
-    {
-      label: "月額",
-      value: (
-        <>
-          <span className={b.termsNum}>¥{formatYen(o.startingMonthly.yen)}</span>〜（税別。{terms.monthlyPrefix}ご契約前にお見積りします）
-          {mark(o.startingMonthly.provisional)}
-          。{o.monthlyIncludes}を含みます。
-        </>
-      ),
-    },
-  ];
-}

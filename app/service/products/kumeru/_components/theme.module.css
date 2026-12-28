@@ -108,16 +108,6 @@
   background: var(--lx-soft);
 }
 
-/* ===== 取引条件ページの表 ===== */
-
-.root [data-lp-part="data-table"] > div:first-child {
-  border-top: 0;
-}
-
-.root [data-lp-part="data-table"] > div:last-child {
-  border-bottom: 0;
-}
-
 /* ===== フォーム ===== */
 
 .root [data-lp-part="form"] input:focus,
@@ -145,25 +135,5 @@
 @media (max-width: 767px) {
   .root [data-lp-part="form"] form {
     padding: 28px 18px;
-  }
-}
-
-/* ===== 取引条件ページ: 表を白い面に載せる ===== */
-
-.root [data-lp-part="terms"] [data-lp-part="data-table"] {
-  max-width: 800px;
-  padding: 8px 18px;
-  border: 1px solid var(--lx-line);
-  border-radius: 20px;
-  background: #ffffff;
-}
-
-.root [data-lp-part="terms"] dd {
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 768px) {
-  .root [data-lp-part="terms"] [data-lp-part="data-table"] {
-    padding: 8px 32px;
   }
 }

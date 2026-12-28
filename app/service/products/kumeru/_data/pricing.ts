@@ -1,13 +1,8 @@
 /**
- * Kumeruの価格と、取引条件の確定状況。
+ * Kumeruの価格。
  * すべて確定済み（CEO 決定・2026-12-28）。
  * 未確定に戻す項目は provisional を true にする。1つでも true があると「仮」の印が出て、Production では公開できない（./access.ts）。
  */
-
-export const offer = {
-  /** 取引条件ページ（特定商取引法に基づく表記に相当）の記載内容 */
-  terms: { provisional: false },
-} as const;
 
 export const formatYen = (n: number): string => n.toLocaleString("ja-JP");
 
@@ -36,9 +31,5 @@ export const kumeruOffer: YenOffer = {
 
 /** 未確定（provisional）の項目が残っているか */
 export function hasProvisional(): boolean {
-  return (
-    offer.terms.provisional ||
-    kumeruOffer.startingPrice.provisional ||
-    kumeruOffer.startingMonthly.provisional
-  );
+  return kumeruOffer.startingPrice.provisional || kumeruOffer.startingMonthly.provisional;
 }

@@ -73,8 +73,6 @@ export type LpPricing = {
     /** 月額の金額の下の文 */
     startingMonthlyNote: string;
   };
-  /** 取引条件ページの文言 */
-  terms: { service: string; monthlyPrefix: string };
 };
 
 export type LpContent = {
