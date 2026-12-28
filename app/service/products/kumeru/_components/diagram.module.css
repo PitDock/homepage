@@ -112,11 +112,11 @@
   .frame { padding: 40px 32px; }
 
   .collect { max-width: 820px; margin: 0 auto; padding: 20px 24px 0; background-size: 100% calc(100% - 28px); }
-  .people { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-bottom: 60px; }
+  .people { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-bottom: 60px; }
   .people::after { content: none; }
-  .person { position: relative; gap: 10px; padding: 14px 12px; }
+  .person { position: relative; gap: 6px; padding: 14px 8px; }
   .icon { width: 28px; height: 28px; }
-  .wish { font-size: 15px; white-space: nowrap; }
+  .wish { font-size: 14px; white-space: nowrap; }
   .person .down { position: absolute; top: calc(100% + 10px); left: 50%; display: block; height: 42px; margin-left: -2px; }
 
   .core { grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 28px; max-width: 820px; margin: 0 auto; padding: 28px 24px; text-align: left; }
