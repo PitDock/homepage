@@ -1,6 +1,7 @@
 import { checkBotId } from "botid/server";
 import { NextRequest, NextResponse } from "next/server";
 import { hasMailDomain } from "../../../../lib/mail/check-email-domain";
+import { slackSafe, slackTextSections } from "../../../../lib/slack/mrkdwn";
 import { isLikelyBot } from "../../../../lib/spam/form-guard";
 import { getLpAccess } from "../../../service/products/billing/_data/access";
 import { LP_ID, LP_PATH } from "../../../service/products/billing/_data/config";
@@ -35,11 +36,6 @@ function text(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-/** Slack の mrkdwn で崩れる／メンションになる文字を無効化する */
-function slackSafe(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
 function lpIsAvailable(): boolean {
   try {
     return getLpAccess() !== "off";
@@ -62,7 +58,10 @@ export async function POST(req: NextRequest) {
 
   let body: Record<string, unknown>;
   try {
-    body = (await req.json()) as Record<string, unknown>;
+    const parsed: unknown = await req.json();
+    // null や配列も JSON としては正しいため、オブジェクトかどうかまで確認する
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
+    body = parsed as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
@@ -146,10 +145,7 @@ export async function POST(req: NextRequest) {
       type: "section",
       text: { type: "mrkdwn", text: `*今の管理方法*\n${methods.join(" / ")}` },
     },
-    {
-      type: "section",
-      text: { type: "mrkdwn", text: `*${CONCERN_LABEL}*\n${concern ? slackSafe(concern) : "（記載なし）"}` },
-    },
+    ...slackTextSections(CONCERN_LABEL, concern || "（記載なし）"),
     {
       type: "section",
       text: {

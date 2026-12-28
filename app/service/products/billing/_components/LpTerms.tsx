@@ -80,7 +80,7 @@ export default function LpTerms({ access }: { access: Exclude<LpAccess, "off"> }
   ];
 
   return (
-    <LpShell>
+    <LpShell formHref={`${LP_PATH}#form`}>
       {showMarks && (
         <ProvisionalBanner>
           確認用の表示です。取引条件の内容は弁護士確認前の草案で、公開できません。

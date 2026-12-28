@@ -8,7 +8,8 @@ import { hasProvisional } from "./pricing";
  *             画面に「確認用」バナーと「仮」の印を出す
  * - public  : 公開の設定で、未確定の項目がない。通常表示
  *
- * 環境変数は LP_ENABLED_DEADLINE（このLPだけ）を優先し、なければ LP_ENABLED（3つのLPをまとめて切り替える）を見る。
+ * 環境変数は LP_ENABLED_DEADLINE（このLPだけ）を優先し、なければ LP_ENABLED（期限管理・定期請求の2つをまとめて切り替える）を見る。
+ * Kumeru は LP_ENABLED を見ない（LP_ENABLED_KUMERU で切り替える）。
  *
  * Production（VERCEL_ENV=production）で公開の設定なのに未確定の項目が残っている場合は、
  * 【仮】の価格が本番に出る事故を防ぐため、ここで throw してビルドを失敗させる。

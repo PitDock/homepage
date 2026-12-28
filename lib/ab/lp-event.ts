@@ -76,6 +76,9 @@ export type UtmParams = {
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"] as const;
 const UTM_STORAGE_KEY = "lp_validation_utm";
 
+/** sessionStorage が使えない環境のための控え（このページを開いている間だけ有効） */
+let memoryUtm: UtmParams = {};
+
 /**
  * URL の utm_* を sessionStorage に保存する。
  * 広告→LP→（ページ内移動・再読み込み）の間も、フォーム送信時に同じ値を使うため。
@@ -90,10 +93,11 @@ export function captureUtm(): UtmParams {
     if (value) fromUrl[key] = value.slice(0, 100);
   }
   if (Object.keys(fromUrl).length === 0) return getStoredUtm();
+  memoryUtm = fromUrl;
   try {
     window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(fromUrl));
   } catch {
-    /* sessionStorage 不可でも、このページ内の値は返す */
+    /* sessionStorage 不可のときは memoryUtm を使う */
   }
   return fromUrl;
 }
@@ -102,7 +106,7 @@ export function getStoredUtm(): UtmParams {
   if (typeof window === "undefined") return {};
   try {
     const raw = window.sessionStorage.getItem(UTM_STORAGE_KEY);
-    if (!raw) return {};
+    if (!raw) return memoryUtm;
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const result: UtmParams = {};
     for (const key of UTM_KEYS) {
@@ -111,7 +115,7 @@ export function getStoredUtm(): UtmParams {
     }
     return result;
   } catch {
-    return {};
+    return memoryUtm;
   }
 }
 

@@ -14,11 +14,15 @@ const ALLOWED_VALIDATION_TYPES = ["view", "cta_click", "form_start", "submit"] a
 const ALLOWED_CTA_POSITIONS = ["header", "hero", "solution", "pricing", "band", "sticky", "bespoke"] as const;
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"] as const;
 
-/** utm など任意文字列は、長さと制御文字を落としてから外部に流す */
+/**
+ * utm など任意文字列は、長さと制御文字を落としてから外部に流す。
+ * 先頭が = + - @ の値は、スプレッドシートで数式として実行されないよう ' を付けて文字列にする。
+ */
 function cleanText(value: unknown, max: number): string {
   if (value == null) return "";
   // eslint-disable-next-line no-control-regex
-  return String(value).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max);
+  const text = String(value).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max);
+  return /^\s*[=+\-@]/.test(text) ? `'${text}` : text;
 }
 
 export async function POST(req: NextRequest) {
@@ -33,7 +37,9 @@ export async function POST(req: NextRequest) {
   // sendBeacon は text/plain で送るため text() で読む
   let body: Record<string, unknown>;
   try {
-    body = JSON.parse(await req.text());
+    const parsed: unknown = JSON.parse(await req.text());
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
+    body = parsed as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
@@ -66,8 +72,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid isoWeek" }, { status: 400 });
   }
 
-  const path = String(body.path ?? "").slice(0, 200);
-  const referrer = String(body.referrer ?? "").slice(0, 300);
+  const path = cleanText(body.path, 200);
+  const referrer = cleanText(body.referrer, 300);
   const device = body.device === "mobile" ? "mobile" : "desktop";
 
   try {

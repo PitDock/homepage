@@ -49,7 +49,8 @@
   outline-offset: 3px;
 }
 
-.lpRoot [data-dark] :focus-visible {
+.lpRoot [data-dark] :focus-visible,
+.lpRoot .header[data-clear="true"] :focus-visible {
   outline-color: var(--lx-focus-on-dark);
 }
 
@@ -781,6 +782,11 @@
   border-radius: var(--lx-form-radius);
   background: var(--lx-surface);
   box-shadow: var(--lx-form-shadow, none);
+}
+
+/* 完了時の自動スクロールで、固定ヘッダーの下に隠れないようにする */
+.successBox {
+  scroll-margin-top: calc(var(--lx-header-h) + 16px);
 }
 
 .successBox:focus {

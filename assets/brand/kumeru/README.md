@@ -17,7 +17,7 @@
 | `kumeru-logo-stacked.svg` | 縦組み（シンボルの下にワードマーク）。OGP・資料表紙・正方形の枠 |
 | `kumeru-logo-horizontal-white.svg` | 横組みの反転版（暗い背景用）。L字・文字は白、あんず色はそのまま |
 | `kumeru-favicon.svg` | favicon 用。生成り（#fbf8f3）の角丸タイルの上に、すき間を6/48に広げた小サイズ専用形を載せたもの。ライト／ダークどちらのタブでも見える |
-| `preview.html` | 背景3種・サイズ別の確認ページ（`/brand/kumeru/preview.html`） |
+| `preview.html` | 背景3種・サイズ別の確認ページ（`assets/brand/kumeru/preview.html`） |
 
 ## 色
 | 名前 | HEX | 使う場所 |

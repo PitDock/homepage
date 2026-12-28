@@ -398,7 +398,7 @@ export default function LpForm() {
 
             <hr className={lp.formDivider} />
 
-            {/* 業種（ラジオ） */}
+            {/* 業種（ラジオ・任意）。もう一度押すと未選択に戻す */}
             <fieldset className={lp.chipFieldset}>
               <legend className={lp.chipLegend}>
                 業種 <span className={lp.optional}>任意</span>
@@ -415,6 +415,9 @@ export default function LpForm() {
                         value={value}
                         checked={checked}
                         onChange={() => setForm({ ...form, industry: value })}
+                        onClick={() => {
+                          if (checked) setForm({ ...form, industry: "" });
+                        }}
                       />
                       <span className={lp.chipRadioMark} aria-hidden="true" />
                       <span>{value}</span>

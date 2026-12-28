@@ -6,7 +6,7 @@ import lp from "./lp.module.css";
  * 簡易ヘッダー。サービス名ラベルと「提供：PitDock株式会社」のクレジット、相談ボタンだけ。
  * PitDockのロゴ画像は使わない。ナビ・ハンバーガーは置かない。
  */
-export function LpHeader() {
+export function LpHeader({ formHref }: { formHref: string }) {
   return (
     <header className={lp.header} data-lp-part="header">
       <div className={lp.headerInner}>
@@ -18,7 +18,7 @@ export function LpHeader() {
             提供：PitDock株式会社
           </a>
         </div>
-        <a href="#form" className={`${lp.btn} ${lp.btnSm}`} data-lp-part="header-cta" data-lp-cta="header">
+        <a href={formHref} className={`${lp.btn} ${lp.btnSm}`} data-lp-part="header-cta" data-lp-cta="header">
           <span className={lp.pcOnly}>無料で相談する</span>
           <span className={lp.spOnly}>無料相談</span>
         </a>

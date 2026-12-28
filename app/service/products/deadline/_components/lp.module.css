@@ -1206,6 +1206,11 @@
   box-shadow: var(--lx-form-shadow, none);
 }
 
+/* 完了時の自動スクロールで、固定ヘッダーの下に隠れないようにする */
+.successBox {
+  scroll-margin-top: calc(var(--lx-header-h) + 16px);
+}
+
 .successBox:focus {
   outline: none;
 }
