@@ -60,7 +60,7 @@ export function sendLpEvent(event: LpEvent): void {
 }
 
 /* =========================================================
-   検証用LP（ベース+カスタマイズ。app/service/products/_lp）
+   検証用LP（app/service/products/{kumeru,deadline,billing}）
    A/B のイベントと同じ送信先に、LP識別つきで送る
    ========================================================= */
 

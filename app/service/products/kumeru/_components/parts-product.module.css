@@ -1,0 +1,321 @@
+/*
+ * 製品紹介の部品（parts-product.tsx）。
+ * 色・角丸・書体は、テーマのトークン（--lx-*）だけを使う。
+ */
+
+.label {
+  color: var(--lx-text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--lx-radius-md);
+  background: var(--lx-soft);
+  color: var(--lx-primary);
+}
+
+.cardTitle {
+  color: var(--lx-text);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.55;
+  word-break: auto-phrase;
+}
+
+.cardText {
+  margin-top: 8px;
+  color: var(--lx-text-sub);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.subTitle {
+  margin-top: 40px;
+  color: var(--lx-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ===== ○○とは: 上段が悩み、下段が応え ===== */
+
+.aboutList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.aboutItem {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-radius-lg);
+  background: var(--lx-surface);
+}
+
+.aboutPain {
+  padding: 18px 20px;
+  background: var(--lx-soft-warm);
+}
+
+.aboutPain .label {
+  color: var(--lx-accent-text);
+}
+
+.aboutPainText {
+  margin-top: 4px;
+  color: var(--lx-text);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.aboutValue {
+  padding: 20px 20px 24px;
+}
+
+.aboutValue .cardTitle {
+  margin-top: 14px;
+}
+
+/* 3列のとき、悩みと応えの段の高さを3枚でそろえる（文の行数が違っても、色の境目とアイコンの位置が合う） */
+@media (min-width: 1024px) {
+  .aboutItem {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+
+/* ===== しくみ: SP は縦、PC は3列。間を矢印でつなぐ ===== */
+
+.mechList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  margin-top: 32px;
+}
+
+.mechCol {
+  position: relative;
+  min-width: 0;
+  padding: 22px 20px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-radius-lg);
+  background: var(--lx-surface);
+}
+
+.mechCol[data-own="true"] {
+  border-color: var(--lx-primary);
+  background: var(--lx-primary);
+}
+
+.mechCol:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-right: 2.5px solid var(--lx-primary);
+  border-bottom: 2.5px solid var(--lx-primary);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.mechNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--lx-soft);
+  color: var(--lx-link);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mechTitle {
+  margin-top: 12px;
+  color: var(--lx-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.mechCol[data-own="true"] .mechTitle {
+  color: var(--lx-on-primary);
+}
+
+.rules {
+  margin-top: 16px;
+  padding: 4px 20px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-radius-md);
+  background: var(--lx-surface);
+}
+
+.rule {
+  padding: 14px 0;
+}
+
+.rule + .rule {
+  border-top: 1px solid var(--lx-line);
+}
+
+.rule dt {
+  color: var(--lx-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.rule dd {
+  margin: 0;
+  color: var(--lx-text-sub);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ===== 現場ごとの使い方 ===== */
+
+.sceneList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.scene {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px 20px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-radius-lg);
+  background: var(--lx-surface);
+}
+
+.sceneRules {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.sceneRuleList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sceneRuleList li {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--lx-soft);
+  color: var(--lx-link);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ===== 機能 ===== */
+
+.featList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.feat {
+  display: flex;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--lx-line);
+  border-radius: var(--lx-radius-lg);
+  background: var(--lx-surface);
+}
+
+.featMain {
+  min-width: 0;
+}
+
+.featMain .cardText {
+  margin-top: 4px;
+}
+
+@media (min-width: 768px) {
+  .subTitle {
+    font-size: 20px;
+  }
+
+  .rule {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  .rules {
+    padding: 4px 28px;
+  }
+
+  .moreScenes .rule {
+    grid-template-columns: 270px minmax(0, 1fr);
+  }
+
+  .sceneList,
+  .featList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .scene,
+  .feat {
+    padding: 28px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .aboutList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .aboutPain {
+    min-height: 112px;
+    padding: 20px 24px;
+  }
+
+  .aboutValue {
+    padding: 24px 24px 28px;
+  }
+
+  .mechList {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 44px;
+  }
+
+  .mechCol {
+    padding: 24px 20px;
+  }
+
+  .mechCol:not(:last-child)::after {
+    top: 50%;
+    right: -25px;
+    bottom: auto;
+    left: auto;
+    transform: translateY(-50%) rotate(-45deg);
+  }
+}

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { formatIsoWeekKey } from "../../../lib/ab/iso-week";
-import { LP_IDS } from "../../service/products/_lp/config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,7 +8,8 @@ const ALLOWED_VARIANTS = ["A", "B"] as const;
 const ALLOWED_TYPES = ["impression", "click"] as const;
 const ALLOWED_STORES = ["appstore", "googleplay"] as const;
 
-// 検証用LP（app/service/products/_lp）のイベント。A/B のイベントとは lp の有無で見分ける
+// 検証用LP（app/service/products/{kumeru,deadline,billing}）のイベント。A/B のイベントとは lp の有無で見分ける
+const LP_IDS = ["kumeru", "deadline", "billing"] as const;
 const ALLOWED_VALIDATION_TYPES = ["view", "cta_click", "form_start", "submit"] as const;
 const ALLOWED_CTA_POSITIONS = ["header", "hero", "solution", "pricing", "band", "sticky", "bespoke"] as const;
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"] as const;

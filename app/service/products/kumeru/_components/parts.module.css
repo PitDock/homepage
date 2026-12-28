@@ -1,0 +1,455 @@
+/*
+ * KumeruのLPの部品（parts.tsx など）の骨格。
+ * 色はトークン（--lx-*）だけを参照し、装飾は theme.module.css が data-lp-part で上書きする。
+ */
+
+/* 数字は Inter の等幅数字で桁をそろえる */
+.priceNum,
+.termsNum {
+  font-family: var(--lx-font-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* ===== 料金 ===== */
+
+.priceSub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 56px;
+}
+
+.priceSubFirst {
+  margin-top: 40px;
+}
+
+.priceSubTitle {
+  position: relative;
+  padding-left: 14px;
+  color: var(--lx-text);
+  font-family: var(--lx-font-body);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.55;
+  font-feature-settings: "palt" 1;
+}
+
+.priceSubTitle::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 4px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 2px;
+  background: var(--lx-primary);
+}
+
+@media (min-width: 768px) {
+  .priceSubTitle {
+    font-size: 19px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .priceSubTitle {
+    font-size: 20px;
+  }
+}
+
+/* (a) 初期費用のプラン3枚（料金表は本文案のまま。バッジ・包含の印は出さない） */
+
+.plan {
+  position: relative;
+  min-width: 0;
+  padding: 28px 20px 24px;
+  border: 1px solid var(--lx-line);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: var(--lx-shadow);
+}
+
+@media (min-width: 1024px) {
+  .plan {
+    padding: 36px 28px 28px;
+  }
+}
+
+/* タブレット: 左に名前・金額、右に内容 */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .plan {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-areas:
+      "name   label"
+      "amount list"
+      ".      list";
+    column-gap: 32px;
+    align-content: start;
+    padding: 32px 28px 28px;
+  }
+
+  .priceAmount {
+    grid-area: amount;
+  }
+
+  .includesLabel {
+    grid-area: label;
+  }
+
+  .planList {
+    grid-area: list;
+  }
+}
+
+.priceAmount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 4px;
+  row-gap: 2px;
+  margin-top: 8px;
+  color: var(--lx-link);
+}
+
+.priceNum {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .priceNum {
+    font-size: 36px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .priceNum {
+    font-size: 40px;
+  }
+}
+
+/* 「¥」は数字の直前に詰めて置く（flex の column-gap の分を戻す） */
+.priceYen {
+  margin-right: -2px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.priceTax {
+  color: var(--lx-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.includesLabel {
+  color: var(--lx-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.planList li {
+  position: relative;
+  padding: 6px 0 6px 18px;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.planList li::before {
+  content: "";
+  position: absolute;
+  top: 1.05em;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--lx-primary);
+}
+
+/* (b) 月額の3段階表 ＋ (c) 含まれるもの／含まれないもの */
+.monthlyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 20px;
+}
+
+@media (min-width: 1024px) {
+  .monthlyGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+}
+
+.monthlyCol {
+  min-width: 0;
+}
+
+/* 月額を「〜円から」の1つで出すとき（プランの行の grid を使わない） */
+.plan.monthlySingle {
+  display: block;
+}
+
+.monthlyCol p {
+  margin-top: 10px;
+}
+
+.monthlyDl {
+  min-width: 0;
+  border-bottom: 1px solid var(--lx-line);
+}
+
+.monthlyRow {
+  padding: 14px 4px;
+  border-top: 1px solid var(--lx-line);
+}
+
+.monthlyRow dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lx-text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.monthlyRow dd {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+
+/* 範囲の記号: 実線＝含まれる（お手伝いする範囲）、点線＝含まれない（今の方法のまま） */
+.monthlyRow[data-boundary] dt::before {
+  content: "";
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.monthlyRow[data-boundary="inside"] dt::before {
+  border: 2px solid var(--lx-primary);
+}
+
+.monthlyRow[data-boundary="outside"] dt::before {
+  border: 1.5px dashed var(--lx-line-strong);
+}
+
+.monthlyRow[data-boundary="outside"] dd {
+  color: var(--lx-text);
+  font-weight: 700;
+}
+
+/* ===== 取引条件ページ ===== */
+
+.termsNum {
+  font-weight: 600;
+}
+
+/* ===== 共通の小物 ===== */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ===== 他のツールとの比較表 ===== */
+
+.compareScroll {
+  margin-top: 24px;
+  overflow-x: auto;
+  border: 1px solid var(--lx-line);
+  border-radius: 16px;
+  background: #ffffff;
+  -webkit-overflow-scrolling: touch;
+}
+
+.compareScroll:focus-visible {
+  outline: 2px solid var(--lx-primary);
+  outline-offset: 2px;
+}
+
+.compare {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  table-layout: fixed;
+}
+
+.compare th,
+.compare td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--lx-line);
+  color: var(--lx-text-sub);
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare thead th,
+.compare thead td {
+  border-top: 0;
+  background: var(--lx-bg-alt);
+  color: var(--lx-text);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.compareCorner,
+.compareLabel {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 96px;
+}
+
+@media (min-width: 768px) {
+  .compare {
+    min-width: 880px;
+  }
+
+  .compareCorner,
+  .compareLabel {
+    width: 132px;
+  }
+}
+
+.compareCorner {
+  background: var(--lx-bg-alt);
+}
+
+.compareLabel {
+  /* ラベル内の改行（\n）をそのまま出す */
+  white-space: pre-line;
+  background: #ffffff;
+  color: var(--lx-text) !important;
+  font-weight: 700;
+  box-shadow: 1px 0 0 var(--lx-line);
+}
+
+.compare thead .compareOwnHead {
+  width: 22%;
+  background: var(--lx-primary);
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.compareOwn {
+  background: var(--lx-soft);
+  color: var(--lx-text) !important;
+  font-weight: 700;
+}
+
+@media (min-width: 1024px) {
+  .compare {
+    min-width: 0;
+    font-size: 15px;
+  }
+
+  .compareCorner,
+  .compareLabel {
+    width: 168px;
+  }
+}
+
+/* 初期費用を「〜円から」の1つで出すとき */
+.planSingle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+
+@media (min-width: 768px) {
+  .planSingle {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+}
+
+.priceFrom {
+  margin-left: 2px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.startingNote {
+  margin-top: 12px;
+  color: var(--lx-text-sub);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* 比較表の評価記号（◎◯△×）と補足 */
+.compare td {
+  text-align: center;
+}
+
+.compareMark {
+  display: block;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--lx-text-muted);
+}
+
+.compareMark[data-mark="◎"] {
+  color: var(--lx-primary);
+}
+
+.compareMark[data-mark="◯"] {
+  color: var(--lx-text-sub);
+}
+
+.compareText {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+@media (min-width: 1024px) {
+  .compareText {
+    font-size: 13px;
+  }
+}
+
+.compareNote {
+  white-space: pre-line;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
