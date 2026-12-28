@@ -5,18 +5,16 @@ import { getLpAccess } from "./_data/access";
 import { LP_PATH } from "./_data/config";
 import { content } from "./_data/content";
 
-/** KumeruのLP。公開の設定は _data/access.ts（公開していない環境では 404） */
+/** KumeruのLP。公開の設定は _data/access.ts（公開を止めている間は 404） */
 export function generateMetadata(): Metadata {
   if (getLpAccess() === "off") return {};
   const { meta, brand } = content;
-  // 広告・SNS・DM経由の流入専用なので noindex。robots.txt では Disallow しない（noindex が読まれなくなるため）
   const base = createPageMetadata({
     // 親（/service/products）の layout が title を文字列で持つため、ルートの template が効かない。社名はここで付ける
     title: `${meta.title} | ${SITE_NAME}`,
     absoluteTitle: true,
     description: meta.description,
     path: LP_PATH,
-    noIndex: true,
   });
   // サイト共通の代わりに、Kumeru の favicon を使う
   return {

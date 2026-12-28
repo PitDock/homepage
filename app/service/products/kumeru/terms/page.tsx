@@ -16,7 +16,6 @@ export function generateMetadata(): Metadata {
     // 親ページの個別OGP画像を使う（子のページには自動では引き継がれない）
     image: `${LP_PATH}/opengraph-image`,
     imageAlt: SITE_NAME,
-    noIndex: true,
   });
 }
 

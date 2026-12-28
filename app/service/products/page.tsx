@@ -21,6 +21,15 @@ type ProductEntry = {
 
 const products: ProductEntry[] = [
   {
+    name: "Kumeru",
+    logoSrc: "/images/products/Kumeru_logo.svg",
+    subtitle: "複雑な勤務ルールのシフトを自動で作成",
+    desc: "夜勤、資格、必要人数など、現場ごとに違う勤務ルールに合わせてシフトを自動で作成するサービス",
+    tags: ["法人向け", "シフト作成"],
+    cta: "詳しく見る",
+    href: "/service/products/kumeru",
+  },
+  {
     name: "Duosub",
     logoSrc: "/images/products/Duosub_logo.png",
     subtitle: "動画で楽しく英語学習",

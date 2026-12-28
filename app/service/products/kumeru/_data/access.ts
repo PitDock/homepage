@@ -3,12 +3,13 @@ import { hasProvisional } from "./pricing";
 /**
  * このLP（Kumeru）の公開状態。ほかのLPの状態には影響されない。
  *
- * - off     : 公開の環境変数が "true" でない。ページ・取引条件ページ・フォームAPIは 404
- * - preview : 公開の設定で、未確定（provisional）の項目が残っている。Production 以外でのみ表示する。
+ * - off     : LP_ENABLED_KUMERU が "false"（公開を止めるとき）。ページ・取引条件ページ・フォームAPIは 404
+ * - preview : 未確定（provisional）の項目が残っている。Production 以外でのみ表示する。
  *             画面に「確認用」バナーと「仮」の印を出す
- * - public  : 公開の設定で、未確定の項目がない。通常表示
+ * - public  : 未確定の項目がない。通常表示
  *
- * 環境変数は LP_ENABLED_KUMERU（このLPだけ）を優先し、なければ LP_ENABLED（3つのLPをまとめて切り替える）を見る。
+ * 環境変数がなくても公開する（CEO 決定・2026-12-28）。LP_ENABLED は見ない。
+ * 一時的に止めるときは LP_ENABLED_KUMERU=false にして再デプロイし、一覧（../../page.tsx）と app/sitemap.ts からも外す。
  *
  * Production（VERCEL_ENV=production）で公開の設定なのに未確定の項目が残っている場合は、
  * 【仮】の価格が本番に出る事故を防ぐため、ここで throw してビルドを失敗させる。
@@ -16,7 +17,7 @@ import { hasProvisional } from "./pricing";
 export type LpAccess = "off" | "preview" | "public";
 
 export function getLpAccess(): LpAccess {
-  if ((process.env.LP_ENABLED_KUMERU ?? process.env.LP_ENABLED) !== "true") return "off";
+  if (process.env.LP_ENABLED_KUMERU === "false") return "off";
   if (!hasProvisional()) return "public";
   if (process.env.VERCEL_ENV === "production") {
     throw new Error(
