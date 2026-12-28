@@ -9,7 +9,6 @@ import {
   INDUSTRIES,
   MESSAGE_LABEL,
   METHOD_OPTIONS,
-  ONLINE_NOTE,
   SHIFT_TOOL_OPTION,
   TOOL_NAME_LABEL,
   TOOL_NAME_MAX,
@@ -270,8 +269,6 @@ export default function LpForm() {
           <p className={lp.successText}>
             翌営業日（土日祝を除く）までに、ご入力いただいたメールアドレス宛にご返信します。
           </p>
-          <p className={lp.successText}>{ONLINE_NOTE}</p>
-          <p className={lp.successClosing}>お話できるのを楽しみにしています。</p>
           <div className={lp.successActions}>
             <a href="/" className={lp.btn} data-lp-part="btn">
               PitDockのトップページを見る

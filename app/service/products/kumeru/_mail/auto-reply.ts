@@ -1,4 +1,4 @@
-import { MESSAGE_LABEL, ONLINE_NOTE, TOOL_NAME_LABEL } from "../_data/form";
+import { MESSAGE_LABEL, TOOL_NAME_LABEL } from "../_data/form";
 import { LP_PATH } from "../_data/config";
 import { PRODUCTION_URL } from "../../../../../lib/seo/site";
 
@@ -34,7 +34,6 @@ export async function sendAutoReply(input: AutoReplyInput): Promise<void> {
     "以下の内容で承りました。",
     "",
     "担当者より、翌営業日（土日祝を除く）までにメールでご返信します。",
-    ONLINE_NOTE,
     "",
     "────────────────────────────",
     `お名前: ${input.name}`,
@@ -50,8 +49,6 @@ export async function sendAutoReply(input: AutoReplyInput): Promise<void> {
     "",
     "※このメールは送信専用のアドレスから配信しているため、ご返信いただけません。",
     "　追加のご質問は、担当者からお送りするご連絡メールにご返信ください。",
-    "",
-    "お話できるのを楽しみにしております。",
     "",
     "Kumeruのご案内ページ",
     `${PRODUCTION_URL}${LP_PATH}`,
