@@ -202,7 +202,7 @@ export const content: LpContent = {
       {
         label: "他システムとの連携",
         cells: [
-          { mark: "◎", text: "ほぼ全サービスと連携可能" },
+          { mark: "◎", text: "API・CSV対応のサービスと連携可能" },
           { mark: "◯", text: "対応サービスと連携可能" },
           { mark: "◯", text: "勤怠・給与システムと連携可能" },
           { mark: "◯", text: "勤怠システムなどと連携可能" },
