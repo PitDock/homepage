@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { hasMailDomain } from "../../../../lib/mail/check-email-domain";
 import { isLikelyBot } from "../../../../lib/spam/form-guard";
 import { getLpAccess } from "../../../service/products/kumeru/_data/access";
-import { LP_ID } from "../../../service/products/kumeru/_data/config";
 import {
   INDUSTRIES,
   MESSAGE_LABEL,
@@ -120,7 +119,7 @@ export async function POST(req: NextRequest) {
     {
       type: "section",
       fields: [
-        { type: "mrkdwn", text: `*LP*\n${LP_ID}${envLabel}` },
+        { type: "mrkdwn", text: `*LP*\nKumeru${envLabel}` },
         { type: "mrkdwn", text: `*お名前*\n${slackSafe(name)}` },
         { type: "mrkdwn", text: `*メールアドレス*\n${slackSafe(email)}` },
         { type: "mrkdwn", text: `*会社名*\n${slackSafe(company)}` },
