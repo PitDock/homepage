@@ -5,17 +5,17 @@ import { isLikelyBot } from "../../../../lib/spam/form-guard";
 import { getLpAccess } from "../../../service/products/kumeru/_data/access";
 import { LP_ID, LP_PATH } from "../../../service/products/kumeru/_data/config";
 import {
-  CONCERN_LABEL,
   INDUSTRIES,
+  MESSAGE_LABEL,
   METHOD_OPTIONS,
-  OTHER_TOOL_OPTION,
+  SHIFT_TOOL_OPTION,
   TOOL_NAME_LABEL,
   TOOL_NAME_MAX,
 } from "../../../service/products/kumeru/_data/form";
 import { sendAutoReply } from "../../../service/products/kumeru/_mail/auto-reply";
 
 /**
- * KumeruのLP（app/service/products/kumeru）の無料相談フォーム用API。
+ * KumeruのLP（app/service/products/kumeru）のお問い合わせフォーム用API。
  * 一般の無料相談（/api/contact）とは、営業連絡を混ぜないため別経路にしている。
  * Slack通知・自動返信・bot対策・メールドメイン確認は、/api/contact と同じ部品を使う。
  * このパスは instrumentation-client.ts の BotID の対象に登録しておく（ないと常に bot 判定になる）。
@@ -76,9 +76,9 @@ export async function POST(req: NextRequest) {
   const industry = pickAllowed([body.industry], INDUSTRIES)[0] ?? "";
   const methods = pickAllowed(body.methods, METHOD_OPTIONS);
   const toolName =
-    methods.includes(OTHER_TOOL_OPTION) ? text(body.toolName, TOOL_NAME_MAX) : "";
-  const concern = text(body.concern, 2000);
-  if (!name || !company || !email || !industry || methods.length === 0 || body.privacy !== true) {
+    methods.includes(SHIFT_TOOL_OPTION) ? text(body.toolName, TOOL_NAME_MAX) : "";
+  const message = text(body.message, 2000);
+  if (!name || !company || !email || !message || body.privacy !== true) {
     return NextResponse.json({ error: "Required fields missing" }, { status: 400 });
   }
 
@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
     .filter(Boolean)
     .join(" / ");
 
-  // Production 以外（Preview・ローカル）からの送信は、本番の申込と区別できるよう「LP」欄に印を付ける
+  // Production 以外（Preview・ローカル）からの送信は、本番のお問い合わせと区別できるよう「LP」欄に印を付ける
   const envLabel = process.env.VERCEL_ENV === "production" ? "" : "【確認用の送信】";
 
   const blocks: object[] = [
@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
       type: "header",
       text: {
         type: "plain_text",
-        text: "【Kumeru】無料相談のお申し込みが届きました",
+        text: "【Kumeru】お問い合わせが届きました",
         emoji: true,
       },
     },
@@ -123,17 +123,17 @@ export async function POST(req: NextRequest) {
         { type: "mrkdwn", text: `*LP*\n${LP_ID}（${LP_PATH}）${envLabel}` },
         { type: "mrkdwn", text: `*お名前*\n${slackSafe(name)}` },
         { type: "mrkdwn", text: `*メールアドレス*\n${slackSafe(email)}` },
-        { type: "mrkdwn", text: `*会社名・屋号*\n${slackSafe(company)}` },
-        { type: "mrkdwn", text: `*業種*\n${industry}` },
+        { type: "mrkdwn", text: `*会社名*\n${slackSafe(company)}` },
+        { type: "mrkdwn", text: `*業種*\n${industry || "（未選択）"}` },
       ],
     },
     {
       type: "section",
-      text: { type: "mrkdwn", text: `*今の管理方法*\n${methods.join(" / ")}${toolName ? `\n${TOOL_NAME_LABEL}: ${slackSafe(toolName)}` : ""}` },
+      text: { type: "mrkdwn", text: `*今の管理方法*\n${methods.join(" / ") || "（未選択）"}${toolName ? `\n${TOOL_NAME_LABEL}: ${slackSafe(toolName)}` : ""}` },
     },
     {
       type: "section",
-      text: { type: "mrkdwn", text: `*${CONCERN_LABEL}*\n${concern ? slackSafe(concern) : "（記載なし）"}` },
+      text: { type: "mrkdwn", text: `*${MESSAGE_LABEL}*\n${slackSafe(message)}` },
     },
     {
       type: "section",
@@ -151,9 +151,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Slack notification failed" }, { status: 500 });
   }
 
-  // 申込者への自動返信メール。失敗しても申込は成立しているため 500 にはしない
+  // 自動返信メール。失敗しても受付は成立しているため 500 にはしない
   try {
-    await sendAutoReply({ name, email, company, industry, methods, toolName, concern });
+    await sendAutoReply({ name, email, company, industry, methods, toolName, message });
   } catch (e) {
     console.error("[resend] lp:kumeru auto-reply threw:", e);
   }

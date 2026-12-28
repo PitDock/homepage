@@ -1,380 +1,111 @@
 /*
- * LP-A /service/products/kumeru― 「見守るシフト表」（第2版 design-spec.md §20、第4弾・第5弾の差分 §23）
- * 生成りの紙・深い青緑（信頼）・あんず色（あたたかさ、塗りのみ）。シフト表の方眼を共通の手がかりにする。
- * 記号: 実線＝お手伝いする範囲 / 点線＝範囲の外 / 人のアイコン＋チェック＝最終確認は人（注意事項の枠）。
- * トークン（--lx-*）はこのルートに閉じる。部品の見た目は data-lp-part で与える。
- * H1 だけ Zen Maru Gothic 700。H2 以下・本文は Noto Sans JP 400/700、数字は Inter（ルート layout で読み込み済み）。
+ * Kumeru のLP（/service/products/kumeru）のテーマ。
+ * ロゴの2色（深い青緑・あんず）を面で使う。濃い面（--lx-ink）＋白＋淡い青緑、お問い合わせボタンと「自動で決まったところ」だけあんず。
+ * 図はシフト表のマス目でそろえる。トークン（--lx-*）はこのルートに閉じる。
  */
 
 .root {
-  --lx-bg: #fbf8f3;
-  --lx-bg-alt: #f4eee5;
+  --lx-ink: #0d3447;
+  --lx-on-ink-sub: #c9dbe3;
+  --lx-bg: #ffffff;
+  --lx-bg-alt: #edf4f7;
   --lx-surface: #ffffff;
-  --lx-soft: #eaf2f5;
-  --lx-soft-warm: #fceee2;
-  --lx-line: #e4dcd0;
-  --lx-line-strong: #786f66;
-  --lx-text: #1f2a33;
-  --lx-text-sub: #3c4852;
-  --lx-text-muted: #59656f;
+  --lx-soft: #edf4f7;
+  --lx-soft-warm: #fdeee2;
+  --lx-line: #d3dfe5;
+  --lx-line-strong: #6d7f89;
+  --lx-text: #10242e;
+  --lx-text-sub: #344954;
+  --lx-text-muted: #536670;
   --lx-primary: #1f5e7a;
   --lx-on-primary: #ffffff;
-  --lx-primary-hover: #194e66;
   --lx-link: #1b5570;
-  --lx-accent-text: #8f4416;
-  --lx-band-bg: #17465b;
-  --lx-on-band: #ffffff;
-  --lx-on-band-sub: #d3e6ee;
-  --lx-band-btn-bg: #ffffff;
-  --lx-band-btn-text: #17465b;
   --lx-focus: #1f5e7a;
   --lx-focus-on-dark: #ffd9a8;
   --lx-focus-ring: rgba(31, 94, 122, 0.24);
   --lx-error: #c62828;
   --lx-error-bg: #fdecec;
-  --lx-dash-soft: #bcd3dc;
 
-  /* 塗りのみ（文字・意味のある線には使わない） */
+  /* あんずは塗りだけに使う（白地の文字・細い線には使わない） */
   --deco-apricot: #f2b48a;
-  --deco-cell-a: #cfe2ea;
-  --deco-cell-b: #f6d3b8;
-  --deco-rule: #c9dde5;
 
-  --lx-radius-sm: 12px;
-  --lx-radius-md: 16px;
-  --lx-radius-lg: 20px;
-  --lx-border-w: 1px;
-  --lx-shadow: 0 1px 2px rgba(31, 42, 51, 0.05), 0 8px 24px rgba(31, 42, 51, 0.06);
-  --lx-bullet-radius: 50%;
+  /* 図のマス目（淡い・中間・空き）。濃い色は --lx-primary */
+  --fig-a: #cfe3eb;
+  --fig-b: #8dbccf;
+  --fig-empty: #e3ebef;
+  --fig-warm: #fbe2d0;
 
-  /* Kumeru のシンボル（L字＋あんずのマス。public/brand/kumeru/kumeru-symbol.svg と同じ形）。見出しの印・CTA帯の飾りで共用 */
-  --kumeru-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M9 2H39A7 7 0 0 1 46 9V18A4 4 0 0 1 42 22H28A6 6 0 0 0 22 28V42A4 4 0 0 1 18 46H9A7 7 0 0 1 2 39V9A7 7 0 0 1 9 2Z' fill='%231f5e7a'/%3E%3Cpath d='M28 26H42A4 4 0 0 1 46 30V39A7 7 0 0 1 39 46H30A4 4 0 0 1 26 42V28A2 2 0 0 1 28 26Z' fill='%23f2b48a'/%3E%3C/svg%3E");
-  --kumeru-symbol-on-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M9 2H39A7 7 0 0 1 46 9V18A4 4 0 0 1 42 22H28A6 6 0 0 0 22 28V42A4 4 0 0 1 18 46H9A7 7 0 0 1 2 39V9A7 7 0 0 1 9 2Z' fill='rgba(255,255,255,0.12)'/%3E%3Cpath d='M28 26H42A4 4 0 0 1 46 30V39A7 7 0 0 1 39 46H30A4 4 0 0 1 26 42V28A2 2 0 0 1 28 26Z' fill='rgba(242,180,138,0.85)'/%3E%3C/svg%3E");
-
-  /* 人のアイコン（最終確認は人）。注意枠・まとめ枠・範囲の注記・AIオプションの線引きで共用 */
-  --lx-notice-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Ccircle cx='16' cy='16' r='14.75' fill='%23FFFFFF' stroke='%231F5E7A' stroke-width='1.5'/%3E%3Ccircle cx='14' cy='12' r='4' stroke='%231F5E7A' stroke-width='2'/%3E%3Cpath d='M7 24c1.2-4 4-6 7-6s5.8 2 7 6' stroke='%231F5E7A' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='22' r='6' fill='%231F5E7A'/%3E%3Cpath d='M21.3 22.2l1.8 1.8 3.4-3.6' stroke='%23FFFFFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-
-  /* 見出しの書体は H1 だけ丸ゴシック（--lx-font-h1）。lp.module.css の --lx-font-head（H2・帯・フッター等）は本文と同じ */
-  --lx-font-h1: var(--font-zen-maru), "Zen Maru Gothic", "Noto Sans JP", "Hiragino Maru Gothic ProN", sans-serif;
+  --lx-radius-md: 12px;
   --lx-font-head: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
   --lx-font-body: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
   --lx-font-num: "Inter", "Noto Sans JP", sans-serif;
-  --lx-h1: 24px;
-  --lx-h2: 22px;
-  --lx-visual-w: 480px;
+  --lx-h1: clamp(32px, 9.4vw, 40px);
+  --lx-h2: 30px;
 
-  /* ボタン: ピル形 */
-  --lx-btn-radius: 999px;
+  /* お問い合わせボタン: どの背景でもあんず＋濃い文字 */
+  --lx-btn-bg: var(--deco-apricot);
+  --lx-btn-text: var(--lx-ink);
+  --lx-btn-hover: #f7c5a3;
+  --lx-btn-radius: 8px;
   --lx-btn-border: 0 solid transparent;
-  --lx-btn-shadow: 0 4px 12px rgba(31, 94, 122, 0.22);
-  --lx-btn-active-shadow: 0 2px 6px rgba(31, 94, 122, 0.22);
+  --lx-btn-shadow: none;
+  --lx-btn-active-shadow: none;
   --lx-btn-active-move: translateY(1px);
 
   /* ヘッダー・フッター */
-  --lx-header-bg: rgba(251, 248, 243, 0.94);
-  --lx-header-text: #1f2a33;
-  --lx-header-sub: #59656f;
-  --lx-header-border: 1px solid #e4dcd0;
-  --lx-footer-bg: #f1eadf;
-  --lx-footer-text: #1f2a33;
-  --lx-footer-sub: #59656f;
-  --lx-footer-link: #1b5570;
-  --lx-footer-border: 1px solid #e4dcd0;
+  --lx-header-bg: #ffffff;
+  --lx-header-text: var(--lx-text);
+  --lx-header-sub: var(--lx-text-muted);
+  --lx-header-border: 1px solid var(--lx-line);
+  --lx-footer-bg: #ffffff;
+  --lx-footer-text: var(--lx-text);
+  --lx-footer-sub: var(--lx-text-muted);
+  --lx-footer-link: var(--lx-link);
+  --lx-footer-border: 1px solid var(--lx-line);
 
   /* フォーム */
-  --lx-form-radius: 20px;
-  --lx-form-border: 1px solid #e4dcd0;
-  --lx-form-shadow: var(--lx-shadow);
-  --lx-input-radius: 12px;
+  --lx-form-radius: 16px;
+  --lx-form-border: 0 solid transparent;
+  --lx-input-radius: 8px;
   --lx-input-border-w: 1.5px;
-  --lx-chip-radius: 12px;
+  --lx-chip-radius: 8px;
   --lx-chip-border-w: 1.5px;
-  --lx-chip-on-bg: #eaf2f5;
+  --lx-chip-on-bg: #edf4f7;
   --lx-chip-on-text: #1b5570;
   --lx-chip-on-border: #1f5e7a;
   --lx-chip-mark-bg: #1f5e7a;
   --lx-chip-mark-fg: #ffffff;
 
   /* 追従CTA */
-  --lx-sticky-bg: rgba(251, 248, 243, 0.97);
-  --lx-sticky-border: 1px solid #e4dcd0;
-
-  /* CTA帯: 料金・フォームと同じ背景の上に、角丸28pxの濃い青緑の面を置く */
-  --lx-band-outer: var(--lx-bg);
-  --lx-band-outer-pad: 0 var(--lx-gutter) var(--lx-sec-y);
-  --lx-band-inner-max: calc(var(--lx-container) - 2 * var(--lx-gutter));
-  --lx-band-inner: var(--lx-band-bg);
-  --lx-band-radius: 28px;
-  --lx-band-pad: 48px 20px;
-  --lx-band-h: 22px;
+  --lx-sticky-bg: #ffffff;
+  --lx-sticky-border: 1px solid var(--lx-line);
 }
 
 /* globals.css の body（ダーク）がオーバースクロール時に見えないようにする（var() は使えないので色を直書き） */
 :global(body):has(.root) {
-  background: #fbf8f3;
-}
-
-@media (min-width: 768px) {
-  .root {
-    --lx-h1: 32px;
-    --lx-h2: 26px;
-    --lx-band-pad: 64px 40px;
-    --lx-band-h: 26px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .root {
-    --lx-h1: clamp(30px, calc(1.4vw + 16px), 36px);
-    --lx-h2: 28px;
-    --lx-band-pad: 72px 56px;
-    --lx-band-h: 28px;
-  }
-}
-
-/* ===== 書体・太さ ===== */
-
-.root [data-lp-part="hero-title"] {
-  font-family: var(--lx-font-h1);
-  line-height: 1.5;
-  word-break: auto-phrase;
-  text-wrap: balance;
-}
-
-.root h2,
-.root h3 {
-  font-family: var(--lx-font-body);
-}
-
-/* lp.module.css の 500 を使わない（Noto Sans JP 500 のスライスを読ませないため） */
-.root [data-lp-part="tag"] {
-  font-weight: 400;
-}
-
-.root [data-lp-part="flow-mark"] {
-  font-family: var(--lx-font-num);
-  font-variant-numeric: tabular-nums lining-nums;
-  font-feature-settings: "tnum" 1, "lnum" 1;
-}
-
-/* ===== ヘッダー: Kumeru のロゴ（LpChrome の header-logo）。文字ラベルは使わない ===== */
-
-.root [data-lp-part="header"] {
-  backdrop-filter: blur(8px);
-}
-
-.root [data-lp-part="header-cta"] {
-  box-shadow: none;
-}
-
-/* ===== 見出し: H2 の上に Kumeru のシンボル（ロゴと同じ「組める」の形を小さく） ===== */
-
-.root [data-lp-part="h2-wrap"] {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-}
-
-.root [data-lp-part="h2-wrap"]::before {
-  content: "";
-  display: block;
-  width: 18px;
-  height: 18px;
-  margin-bottom: 12px;
-  background: var(--kumeru-symbol) center / 18px 18px no-repeat;
-}
-
-.root [data-lp-part="h2-mark"] {
-  display: none;
-}
-
-.root [data-lp-part="h2-wrap"] h2 {
-  line-height: 1.5;
-  word-break: auto-phrase;
-  text-wrap: balance;
-}
-
-/* リード（LpSectionHeading の lead） */
-.root [data-lp-part="h2-wrap"] + p:not([data-lp-part]) {
-  color: var(--lx-text-sub);
-  font-size: 16px;
-  line-height: 1.95;
-}
-
-@media (min-width: 1024px) {
-  .root [data-lp-part="h2-wrap"] + p:not([data-lp-part]) {
-    font-size: 17px;
-  }
-}
-
-/* ===== ファーストビュー ===== */
-
-.root [data-lp-part="hero"] {
-  padding: 32px 0 56px;
-  border-bottom: 1px solid var(--lx-line);
-}
-
-.root [data-lp-part="hero-title"] > span {
-  max-width: 100%;
-}
-
-/* 最後の文節にだけ淡いあんずのマーカー（装飾。文字色は変えない） */
-.root [data-lp-part="hero-title"] > span:last-child {
-  background: linear-gradient(transparent 70%, #fce0cb 70%);
-}
-
-.root [data-lp-part="hero-sub"] {
-  max-width: 34em;
-  font-size: 16px;
-  line-height: 2;
-}
-
-.root [data-lp-part="tag"] {
-  padding: 6px 14px;
-  border: 1px solid var(--lx-line);
-  border-radius: 999px;
   background: #ffffff;
-  color: var(--lx-text-sub);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.root [data-lp-part="hero-visual"] figcaption {
-  text-align: center;
 }
 
 @media (min-width: 768px) {
-  .root [data-lp-part="hero"] {
-    padding: 48px 0 72px;
-  }
-
-  /* タブレット・PC とも「複雑な勤務ルールのシフトを、／自動で作成します」の2行にそろえる */
-  .root [data-lp-part="hero-title"] {
-    max-width: 15em;
-  }
-
-  .root [data-lp-part="hero-sub"] {
-    font-size: 17px;
-  }
-
-  .root [data-lp-part="hero-visual"] {
-    width: 100%;
-    max-width: 520px;
-    margin: 0 auto;
+  .root {
+    --lx-h1: 52px;
+    --lx-h2: 38px;
   }
 }
 
 @media (min-width: 1024px) {
-  .root [data-lp-part="hero"] {
-    padding: 64px 0 96px;
-  }
-
-  .root [data-lp-part="hero"] > div {
-    align-items: start;
-  }
-
-  .root [data-lp-part="hero-visual"] {
-    max-width: none;
+  .root {
+    --lx-h1: clamp(44px, 4.4vw, 58px);
+    --lx-h2: 44px;
   }
 }
 
-/* ===== 背景: とは bg → しくみ 淡い青緑 → 現場 bg → 違い alt → 機能 bg → 導入の流れ alt ===== */
+/* ===== 背景: 白と淡い青緑を交互に。ヒーローとCTA帯だけ濃い面 ===== */
 
-.root [data-lp-part="mechanism"] {
+.root [data-lp-part="mechanism"],
+.root [data-lp-part="comparison"],
+.root [data-lp-part="form"] {
   background: var(--lx-soft);
-}
-
-.root [data-lp-part="comparison"] {
-  background: var(--lx-bg-alt);
-}
-
-/* ===== 比較表: 先頭列の見出し（Kumeru）にシンボルを添える（濃い面の上なのでL字は白） ===== */
-
-.root thead [data-lp-part="compare-own"]::before {
-  content: "";
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  margin-right: 8px;
-  vertical-align: -2px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M9 2H39A7 7 0 0 1 46 9V18A4 4 0 0 1 42 22H28A6 6 0 0 0 22 28V42A4 4 0 0 1 18 46H9A7 7 0 0 1 2 39V9A7 7 0 0 1 9 2Z' fill='%23ffffff'/%3E%3Cpath d='M28 26H42A4 4 0 0 1 46 30V39A7 7 0 0 1 39 46H30A4 4 0 0 1 26 42V28A2 2 0 0 1 28 26Z' fill='%23f2b48a'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
-}
-
-/* ===== 導入の流れ: SP・タブレットは縦の年表、PC は5列。円をつなぐ点線 ===== */
-
-.root [data-lp-part="flow-list"] {
-  gap: 24px;
-}
-
-.root [data-lp-part="flow-mark"] {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 2px solid var(--lx-primary);
-  border-radius: 50%;
-  background: #ffffff;
-  color: var(--lx-link);
-  font-size: 16px;
-  line-height: 1;
-}
-
-.root [data-lp-part="flow-step"]:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 44px;
-  bottom: -24px;
-  left: 21px;
-  border-left: 2px dotted var(--deco-rule);
-}
-
-.root [data-lp-part="flow-body"] h3 {
-  font-size: 17px;
-}
-
-.root [data-lp-part="flow-body"] p {
-  color: var(--lx-text-sub);
-  font-size: 15px;
-}
-
-@media (min-width: 1024px) {
-  .root [data-lp-part="flow-list"] {
-    gap: 16px;
-  }
-
-  .root [data-lp-part="flow-step"]:not(:last-child)::after {
-    top: 21px;
-    bottom: auto;
-    left: 44px;
-    width: calc(100% - 44px + 16px);
-    border-left: 0;
-    border-top: 2px dotted var(--deco-rule);
-  }
-}
-
-/* ===== 料金（3枚とも同じ見た目。包含表示・おすすめなし） ===== */
-
-.root [data-lp-part="plan"] {
-  border-radius: 20px;
-}
-
-@media (max-width: 767px) {
-  .root [data-lp-part="plan"] {
-    padding: 24px 20px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .root [data-lp-part="plan"] {
-    padding: 32px 28px 28px;
-  }
-}
-
-.root [data-lp-part="plan-list"] li::before {
-  border-radius: 50%;
 }
 
 /* ===== 取引条件ページの表 ===== */
@@ -385,25 +116,6 @@
 
 .root [data-lp-part="data-table"] > div:last-child {
   border-bottom: 0;
-}
-
-/* ===== CTA帯（角丸の濃い青緑の面）。PC の右下に Kumeru のシンボル（淡く） ===== */
-
-.root [data-lp-part="btn-band"] {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-}
-
-@media (min-width: 1024px) {
-  .root [data-lp-part="band-inner"]::after {
-    content: "";
-    position: absolute;
-    right: 48px;
-    bottom: 40px;
-    width: 72px;
-    height: 72px;
-    background: var(--kumeru-symbol-on-dark) center / 72px 72px no-repeat;
-    pointer-events: none;
-  }
 }
 
 /* ===== フォーム ===== */
@@ -423,8 +135,6 @@
 .root [data-lp-part="form"] label[data-checked] > span[aria-hidden="true"] {
   margin-top: 3px;
 }
-
-/* AIオプションへの関心: 補足は枠の下 */
 
 @media (max-width: 1023px) {
   .root [data-lp-part="form"] form {
@@ -455,174 +165,5 @@
 @media (min-width: 768px) {
   .root [data-lp-part="terms"] [data-lp-part="data-table"] {
     padding: 8px 32px;
-  }
-}
-
-/* ===== ヒーロー図: バラバラの条件 → 自動で作成 → 組み上がったシフト（イラスト）。寸法は viewBox で固定（CLS 0） ===== */
-
-.af {
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 12px;
-  border-radius: 28px;
-  background-color: var(--lx-soft);
-  background-image:
-    linear-gradient(var(--deco-rule) 1px, transparent 1px),
-    linear-gradient(90deg, var(--deco-rule) 1px, transparent 1px);
-  background-position: -1px -1px;
-  background-size: 24px 24px;
-}
-
-@media (max-width: 767px) {
-  .af {
-    margin-inline: calc(var(--lx-gutter) * -0.5);
-    width: auto;
-    padding: 8px;
-    border-radius: 20px;
-  }
-}
-
-.afSvg {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 480 / 450;
-  overflow: visible;
-  font-family: var(--lx-font-body);
-}
-
-.afFillA {
-  fill: var(--deco-cell-a);
-}
-
-.afFillB {
-  fill: var(--deco-cell-b);
-}
-
-.afFit {
-  fill: var(--deco-apricot);
-  stroke: var(--lx-primary);
-  stroke-width: 2;
-}
-
-/* 上部の散らばったマスは、背景の方眼に埋もれないよう一段濃く、輪郭を付ける */
-.afPieceA,
-.afPieceB {
-  stroke: rgba(31, 94, 122, 0.35);
-  stroke-width: 1.5;
-}
-
-.afPieceA {
-  fill: #b9d4df;
-}
-
-.afPieceB {
-  fill: var(--deco-apricot);
-}
-
-.afChip {
-  fill: #ffffff;
-  stroke: var(--lx-primary);
-  stroke-width: 1.5;
-}
-
-.afChipText {
-  fill: var(--lx-link);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.afDash {
-  fill: none;
-  stroke: var(--lx-line-strong);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 5;
-  stroke-linecap: round;
-}
-
-.afBadgeBg {
-  fill: var(--lx-primary);
-  filter: drop-shadow(0 6px 14px rgba(31, 94, 122, 0.28));
-}
-
-.afBadge path {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.afBadgeText {
-  fill: #ffffff;
-  font-family: var(--lx-font-h1);
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.afArrow {
-  fill: none;
-  stroke: var(--lx-primary);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.afCard {
-  fill: #ffffff;
-  stroke: var(--lx-line);
-  filter: drop-shadow(0 8px 20px rgba(31, 42, 51, 0.08));
-}
-
-/* 動き: 上のマス・チップはゆっくり漂う／矢印は回る／下のマスは読み込み時に順に収まる */
-.afFloat {
-  animation: afFloat 4.2s ease-in-out infinite alternate;
-}
-
-.afSpin {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: afSpin 5s linear infinite;
-}
-
-.afCell {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: afPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-@keyframes afFloat {
-  from {
-    transform: translateY(-3px);
-  }
-  to {
-    transform: translateY(4px);
-  }
-}
-
-@keyframes afSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes afPop {
-  from {
-    opacity: 0;
-    transform: translateY(-10px) scale(0.7);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .afFloat,
-  .afSpin,
-  .afCell {
-    animation: none;
   }
 }

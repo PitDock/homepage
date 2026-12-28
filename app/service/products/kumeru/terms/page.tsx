@@ -11,7 +11,7 @@ export function generateMetadata(): Metadata {
   return createPageMetadata({
     title: `取引条件 | ${SITE_NAME}`,
     absoluteTitle: true,
-    description: "PitDock株式会社の無料相談・導入サービスの取引条件（事業者情報、料金、支払など）。",
+    description: "PitDock株式会社のKumeru導入サービスの取引条件（事業者情報、料金、支払など）。",
     path: LP_TERMS_PATH,
     // 親ページの個別OGP画像を使う（子のページには自動では引き継がれない）
     image: `${LP_PATH}/opengraph-image`,

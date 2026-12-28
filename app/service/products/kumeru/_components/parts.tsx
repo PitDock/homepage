@@ -4,7 +4,7 @@ import type { LpCompareMark, LpComparison, LpReasonIcon } from "../_data/types";
 import lp from "./lp.module.css";
 import b from "./parts.module.css";
 import { ProvisionalMark } from "./Provisional";
-import { CtaRow, LpSectionHeading, Section } from "./sections";
+import { LpSectionHeading, Section } from "./sections";
 
 const iconProps = {
   width: 32,
@@ -25,9 +25,9 @@ export function ReasonIcon({ icon, size = 32 }: { icon: LpReasonIcon; size?: num
       return (
         <svg {...props}>
           <path d="M5 9h22M5 16h22M5 23h22" />
-          <circle cx="11" cy="9" r="2.5" fill="#fff" />
-          <circle cx="21" cy="16" r="2.5" fill="#fff" />
-          <circle cx="14" cy="23" r="2.5" fill="#fff" />
+          <circle cx="11" cy="9" r="2.5" fill="var(--icon-knock)" />
+          <circle cx="21" cy="16" r="2.5" fill="var(--icon-knock)" />
+          <circle cx="14" cy="23" r="2.5" fill="var(--icon-knock)" />
         </svg>
       );
     case "check":
@@ -35,7 +35,7 @@ export function ReasonIcon({ icon, size = 32 }: { icon: LpReasonIcon; size?: num
         <svg {...props}>
           <rect x="3" y="7" width="22" height="19" rx="3" />
           <path d="M3 13.5h22M3 19.8h22M10.3 7v19M17.7 7v19" />
-          <path d="M24 3.2 30 13.5H18z" fill="#fff" />
+          <path d="M24 3.2 30 13.5H18z" fill="var(--icon-knock)" />
           <path d="M24 7.2v2.6M24 11.9v.01" />
         </svg>
       );
@@ -44,7 +44,7 @@ export function ReasonIcon({ icon, size = 32 }: { icon: LpReasonIcon; size?: num
         <svg {...props}>
           <rect x="4" y="6" width="24" height="22" rx="3" />
           <path d="M4 12h24M10 3v6M22 3v6" />
-          <rect x="18" y="17" width="6" height="6" rx="1" fill="#F28C28" stroke="#172231" strokeWidth="1.5" />
+          <rect x="18" y="17" width="6" height="6" rx="1" fill="currentColor" stroke="none" />
         </svg>
       );
     case "handover":
@@ -88,12 +88,25 @@ const MARK_LABEL: Record<LpCompareMark, string> = {
   "×": "対応していない",
 };
 
+/** 記号は太さをそろえるため、文字ではなく図形で描く */
+const MARK_SHAPE: Record<LpCompareMark, React.ReactNode> = {
+  "◎": (
+    <>
+      <circle cx="16" cy="16" r="13" />
+      <circle cx="16" cy="16" r="6.5" />
+    </>
+  ),
+  "◯": <circle cx="16" cy="16" r="12" />,
+  "△": <path d="M16 5 28 26H4z" />,
+  "×": <path d="M7 7l18 18M25 7 7 25" />,
+};
+
 function CompareCell({ cell }: { cell: { mark: LpCompareMark; text: string } }) {
   return (
     <>
-      <span className={b.compareMark} data-mark={cell.mark} data-lp-part="compare-mark" aria-hidden="true">
-        {cell.mark}
-      </span>
+      <svg className={b.compareMark} data-mark={cell.mark} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        {MARK_SHAPE[cell.mark]}
+      </svg>
       <span className={b.srOnly}>{MARK_LABEL[cell.mark]}：</span>
       <span className={b.compareText}>{cell.text}</span>
     </>
@@ -159,73 +172,47 @@ export function PricingSection({ showMarks }: { showMarks: boolean }) {
 
   return (
     <Section part="price">
-      <LpSectionHeading lead={copy.lead}>料金</LpSectionHeading>
+      <LpSectionHeading>料金</LpSectionHeading>
 
-      {/* 初期費用 */}
-      <div className={`${b.priceSub} ${b.priceSubFirst}`}>
-        <h3 className={b.priceSubTitle} id="lp-price-initial">
-          {copy.initialHeading}
-        </h3>
-      </div>
-      <div className={`${b.plan} ${b.planSingle}`} data-lp-part="plan" aria-labelledby="lp-price-initial">
-        <div>
-          <p className={b.priceAmount} data-lp-part="price-amount">
-            <span className={b.priceYen} data-lp-part="price-unit">
-              ¥
-            </span>
-            <span className={b.priceNum} data-lp-part="price-num">
-              {formatYen(o.startingPrice.yen)}
-            </span>
+      <div className={b.plans}>
+        <section className={b.plan} aria-labelledby="lp-price-initial">
+          <h3 className={b.planTitle} id="lp-price-initial">
+            {copy.initialHeading}
+          </h3>
+          <p className={b.priceAmount}>
+            <span className={b.priceYen}>¥</span>
+            <span className={b.priceNum}>{formatYen(o.startingPrice.yen)}</span>
             <span className={b.priceFrom}>〜</span>
-            <span className={b.priceTax}>（税別）</span>
             <ProvisionalMark show={showMarks && o.startingPrice.provisional} />
           </p>
           <p className={b.startingNote}>{copy.startingNote}</p>
-        </div>
-        <div>
-          <p className={b.includesLabel} data-lp-part="plan-label">
-            {copy.includesLabel}
+          <div className={b.includes}>
+            <p className={b.includesLabel}>{copy.includesLabel}</p>
+            <ul className={b.planList} role="list">
+              {o.startingPrice.includes.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+        <section className={b.plan} aria-labelledby="lp-price-monthly">
+          <h3 className={b.planTitle} id="lp-price-monthly">
+            {copy.monthlyHeading}
+          </h3>
+          <p className={b.priceAmount}>
+            <span className={b.priceYen}>¥</span>
+            <span className={b.priceNum}>{formatYen(o.startingMonthly.yen)}</span>
+            <span className={b.priceFrom}>〜</span>
+            <ProvisionalMark show={showMarks && o.startingMonthly.provisional} />
           </p>
-          <ul className={b.planList} role="list" data-lp-part="plan-list">
-            {o.startingPrice.includes.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
+          <p className={b.startingNote}>{copy.startingMonthlyNote}</p>
+          <div className={b.includes}>
+            <p className={b.includesLabel}>月額に含まれるもの</p>
+            <p>{o.monthlyIncludes}</p>
+          </div>
+        </section>
       </div>
 
-      {/* 月額 */}
-      <div className={b.priceSub}>
-        <h3 className={b.priceSubTitle} id="lp-price-monthly">
-          {copy.monthlyHeading}
-        </h3>
-      </div>
-      <div className={b.monthlyGrid}>
-        <div className={b.monthlyCol}>
-          <div className={`${b.plan} ${b.monthlySingle}`} data-lp-part="plan" aria-labelledby="lp-price-monthly">
-            <p className={b.priceAmount} data-lp-part="price-amount">
-              <span className={b.priceYen} data-lp-part="price-unit">
-                ¥
-              </span>
-              <span className={b.priceNum} data-lp-part="price-num">
-                {formatYen(o.startingMonthly.yen)}
-              </span>
-              <span className={b.priceFrom}>〜</span>
-              <span className={b.priceTax}>（税別）</span>
-              <ProvisionalMark show={showMarks && o.startingMonthly.provisional} />
-            </p>
-            <p className={b.startingNote}>{copy.startingMonthlyNote}</p>
-          </div>
-        </div>
-        <dl className={b.monthlyDl} data-lp-part="monthly">
-          <div className={b.monthlyRow} data-boundary="inside">
-            <dt>月額に含まれるもの</dt>
-            <dd>{o.monthlyIncludes}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <CtaRow position="pricing" />
     </Section>
   );
 }

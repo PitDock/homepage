@@ -1,6 +1,8 @@
 import { LP_ID } from "../_data/config";
 import { content, CTA_LABEL, RISK_LINE } from "../_data/content";
-import { HeroVisual } from "./HeroVisual";
+import { FlowIcon } from "./figures";
+import { HeroBackground } from "./HeroBackground";
+import h from "./hero.module.css";
 import lp from "./lp.module.css";
 
 /*
@@ -10,11 +12,7 @@ import lp from "./lp.module.css";
  */
 
 /** CtaRow で使う計測の位置名。追加するときは app/api/lp-event/route.ts の許可値にも足す */
-export type CtaPosition = "solution" | "pricing";
-
-function pad(n: number): string {
-  return String(n).padStart(2, "0");
-}
+export type CtaPosition = "solution";
 
 /** セクションの外枠。alt は背景を交互にするための印 */
 export function Section({
@@ -42,10 +40,7 @@ export function LpSectionHeading({
 }) {
   return (
     <>
-      <div className={lp.h2Wrap} data-lp-part="h2-wrap">
-        <span data-lp-part="h2-mark" aria-hidden="true" />
-        <h2 className={lp.h2}>{children}</h2>
-      </div>
+      <h2 className={lp.h2}>{children}</h2>
       {lead && <p className={lp.lead}>{lead}</p>}
     </>
   );
@@ -58,50 +53,50 @@ export function CtaRow({ position }: { position: CtaPosition }) {
       <a href="#form" className={lp.btn} data-lp-part="btn" data-lp-cta={position}>
         {CTA_LABEL}
       </a>
-      <p className={lp.risk}>{RISK_LINE}</p>
+      {RISK_LINE && <p className={lp.risk}>{RISK_LINE}</p>}
     </div>
   );
 }
 
+/** ファーストビュー: 全面の背景に、大きなロゴ・見出し・お問い合わせボタンを中央で重ねる */
 export function LpHero() {
   return (
-    <section className={lp.hero} data-lp-part="hero">
-      <div className={lp.heroInner}>
-        <div>
-          <h1 className={lp.heroTitle} data-lp-part="hero-title">
-            {content.hero.titleChunks.map((chunk) => (
-              <span key={chunk} className={lp.chunk}>
-                {chunk}
-              </span>
-            ))}
-          </h1>
-          <p className={lp.heroSub} data-lp-part="hero-sub">
-            {content.hero.sub}
-          </p>
-          <div className={lp.heroTags} data-lp-part="hero-tags">
-            <p className={lp.heroTagsLabel}>対象の例</p>
-            <ul className={lp.tags} role="list">
-              {content.hero.tags.map((tag) => (
-                <li key={tag} data-lp-part="tag">
-                  {tag}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className={lp.heroActions}>
-            <a href="#form" className={lp.btn} data-lp-part="btn" data-lp-cta="hero">
-              {CTA_LABEL}
-            </a>
-            <p className={lp.risk}>{RISK_LINE}</p>
-          </div>
+    <section className={h.hero} data-lp-part="hero" data-dark="true">
+      <HeroBackground />
+      <div className={h.center}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- SVGをそのまま出す（最適化不要） */}
+        <img
+          className={h.logo}
+          src={content.brand.logoWhite}
+          alt={content.brand.label}
+          width={content.brand.logo.width}
+          height={content.brand.logo.height}
+        />
+        <h1 className={h.title} data-lp-part="hero-title">
+          {content.hero.titleChunks.map((line) => (
+            <span key={line} className={h.chunk}>
+              {line}
+            </span>
+          ))}
+        </h1>
+        <p className={h.sub} data-lp-part="hero-sub">
+          {content.hero.sub}
+        </p>
+        <div className={h.actions}>
+          <a href="#form" className={lp.btn} data-lp-part="btn" data-lp-cta="hero">
+            {CTA_LABEL}
+          </a>
+          {RISK_LINE && <p className={lp.risk}>{RISK_LINE}</p>}
         </div>
-
-        {/* 装飾の抽象図。製品の画面イメージではない */}
-        <div className={lp.visual} data-lp-part="hero-visual">
-          <figure className={lp.visualFigure}>
-            <HeroVisual />
-            <figcaption className={lp.visualCaption}>{content.visual.caption}</figcaption>
-          </figure>
+      </div>
+      <div className={h.tags} data-lp-part="hero-tags">
+        <div className={h.tagsInner}>
+          <p className={h.tagsLabel}>対象の例</p>
+          <ul className={h.tagList} role="list">
+            {content.hero.tags.map((tag) => (
+              <li key={tag}>{tag}</li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
@@ -112,13 +107,16 @@ export function FlowList() {
   return (
     <Section part="flow" alt>
       <LpSectionHeading lead={content.flow.lead}>{content.flow.heading}</LpSectionHeading>
-      <ol className={lp.flowList} data-lp-part="flow-list">
+      <ol className={lp.flowList}>
         {content.flow.steps.map((step, i) => (
-          <li key={i} className={lp.flowStep} data-lp-part="flow-step">
-            <span className={lp.flowMark} data-lp-part="flow-mark" aria-hidden="true">
-              {pad(i + 1)}
+          <li key={i} className={lp.flowStep}>
+            <span className={lp.flowMark}>
+              <FlowIcon index={i} />
             </span>
-            <div data-lp-part="flow-body">
+            <div>
+              <p className={lp.flowNum} aria-hidden="true">
+                {i + 1}
+              </p>
               <h3 className={lp.flowTitle}>{step.title}</h3>
               <p className={lp.flowText}>{step.body}</p>
             </div>
@@ -129,22 +127,7 @@ export function FlowList() {
   );
 }
 
-export function LpCtaBand() {
-  return (
-    <section className={lp.band} data-lp-part="band">
-      <div className={lp.bandInner} data-lp-part="band-inner">
-        <h2 className={lp.bandHeading}>まずは、30分の無料相談から</h2>
-        <div className={lp.bandAction}>
-          <a href="#form" className={`${lp.btn} ${lp.btnBand}`} data-lp-part="btn-band" data-lp-cta="band">
-            {CTA_LABEL}
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** 相談フォームのセクション外枠（フォーム本体は LpForm） */
+/** お問い合わせフォームのセクション外枠（フォーム本体は LpForm） */
 export function FormSection({ children }: { children: React.ReactNode }) {
   return (
     <section id="form" className={lp.section} data-lp-part="form" data-lp-form-for={LP_ID}>

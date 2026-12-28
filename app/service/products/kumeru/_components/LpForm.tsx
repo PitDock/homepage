@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { AgentNotice, HoneypotField, useFormGuard } from "../../../../components/FormGuard";
 import { getStoredUtm, sendValidationLpEvent } from "../../../../../lib/ab/lp-event";
-import { INQUIRY_URL } from "../../../../components/site/links";
 import { LP_ID } from "../_data/config";
 import { CTA_LABEL } from "../_data/content";
 import {
-  CONCERN_LABEL,
   INDUSTRIES,
+  MESSAGE_LABEL,
   METHOD_OPTIONS,
-  OTHER_TOOL_OPTION,
+  ONLINE_NOTE,
+  SHIFT_TOOL_OPTION,
   TOOL_NAME_LABEL,
   TOOL_NAME_MAX,
 } from "../_data/form";
@@ -60,9 +60,9 @@ type FormState = {
   email: string;
   industry: string;
   methods: string[];
-  /** 「他のツール」を選んだときのツール名（任意） */
+  /** 「シフト作成ツール」を選んだときのツール名（任意） */
   toolName: string;
-  concern: string;
+  message: string;
   privacy: boolean;
 };
 
@@ -73,38 +73,30 @@ const initialForm: FormState = {
   industry: "",
   methods: [],
   toolName: "",
-  concern: "",
+  message: "",
   privacy: false,
 };
 
-type ErrorKey = "name" | "company" | "email" | "industry" | "methods" | "privacy";
+type ErrorKey = "name" | "company" | "email" | "message" | "privacy";
 type FormErrors = Partial<Record<ErrorKey, string>>;
 
 /** 送信時にフォーカスを移す優先順位 */
-const ERROR_FOCUS_ORDER: ErrorKey[] = ["name", "company", "email", "industry", "methods", "privacy"];
+const ERROR_FOCUS_ORDER: ErrorKey[] = ["name", "company", "email", "message", "privacy"];
 
 const EMAIL_UNDELIVERABLE_MESSAGE =
   "このメールアドレスにはメールをお送りできませんでした。お手数ですが、入力内容をご確認ください。";
-
-const SUCCESS_STEPS = [
-  "メールで日程のご相談をお送りします",
-  "オンラインで、30分お話しします",
-  "当日の準備は不要です",
-];
 
 function validateField(field: ErrorKey, state: FormState): string | undefined {
   switch (field) {
     case "name":
       return state.name.trim() ? undefined : "お名前を入力してください。";
     case "company":
-      return state.company.trim() ? undefined : "会社名または屋号を入力してください。";
+      return state.company.trim() ? undefined : "会社名を入力してください。";
     case "email":
       if (!state.email.trim()) return "メールアドレスを入力してください。";
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email) ? undefined : "メールアドレスの形式をご確認ください。";
-    case "industry":
-      return state.industry ? undefined : "業種を選んでください。";
-    case "methods":
-      return state.methods.length > 0 ? undefined : "今の管理方法を1つ以上選んでください。";
+    case "message":
+      return state.message.trim() ? undefined : "お問い合わせ内容を入力してください。";
     case "privacy":
       return state.privacy ? undefined : "同意いただける場合は、チェックを入れてください。";
   }
@@ -120,7 +112,7 @@ function validateAll(state: FormState): FormErrors {
 }
 
 /**
- * 相談フォームと、モバイル追従CTA。
+ * お問い合わせフォームと、モバイル追従CTA。
  * 追従CTAは、ファーストビュー直下のセンチネル（#lp-hero-end）を過ぎてから、フォーム（#form）が見えるまで表示する。
  */
 export default function LpForm() {
@@ -172,25 +164,17 @@ export default function LpForm() {
   };
 
   const handleText = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const field = e.target.name as "name" | "company" | "email" | "concern" | "toolName";
+    const field = e.target.name as "name" | "company" | "email" | "message" | "toolName";
     const next = { ...form, [field]: e.target.value };
     setForm(next);
-    if (field === "name" || field === "company" || field === "email") revalidate(field, next);
-  };
-
-  const handleSingle = (field: "industry", value: string) => {
-    const next = { ...form, [field]: value };
-    setForm(next);
-    revalidate(field, next);
+    if (field !== "toolName") revalidate(field, next);
   };
 
   const handleMethod = (value: string) => {
-    const next = {
+    setForm({
       ...form,
       methods: form.methods.includes(value) ? form.methods.filter((v) => v !== value) : [...form.methods, value],
-    };
-    setForm(next);
-    revalidate("methods", next);
+    });
   };
 
   const handlePrivacy = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -228,7 +212,7 @@ export default function LpForm() {
           industry: form.industry,
           methods: form.methods,
           toolName: toolNameOf(form),
-          concern: form.concern,
+          message: form.message,
           privacy: form.privacy,
           utm: getStoredUtm(),
           guard: getGuard(),
@@ -263,7 +247,7 @@ export default function LpForm() {
 
   /** 入力欄が出ているときだけ、ツール名を送信・表示に使う（選択を外したあとの入力は使わない） */
   const toolNameOf = (state: FormState) =>
-    state.methods.includes(OTHER_TOOL_OPTION) ? state.toolName.trim() : "";
+    state.methods.includes(SHIFT_TOOL_OPTION) ? state.toolName.trim() : "";
 
   const stickyVisible = passedHero && !formInView && status !== "success";
 
@@ -282,17 +266,11 @@ export default function LpForm() {
           <div className={lp.successIcon}>
             <IconCheck />
           </div>
-          <h2 className={lp.successH2}>お申し込みありがとうございます。</h2>
+          <h2 className={lp.successH2}>お問い合わせありがとうございます。</h2>
           <p className={lp.successText}>
-            翌営業日（土日祝を除く）までに、ご入力いただいたメールアドレス宛にご連絡し、日程を調整させていただきます。
+            翌営業日（土日祝を除く）までに、ご入力いただいたメールアドレス宛にご返信します。
           </p>
-          <ol className={lp.successSteps}>
-            {SUCCESS_STEPS.map((step) => (
-              <li key={step} className={lp.successStepItem}>
-                {step}
-              </li>
-            ))}
-          </ol>
+          <p className={lp.successText}>{ONLINE_NOTE}</p>
           <p className={lp.successClosing}>お話できるのを楽しみにしています。</p>
           <div className={lp.successActions}>
             <a href="/" className={lp.btn} data-lp-part="btn">
@@ -308,12 +286,12 @@ export default function LpForm() {
               {(
                 [
                   ["お名前", submitted.name],
-                  ["会社名・屋号", submitted.company],
+                  ["会社名", submitted.company],
                   ["メールアドレス", submitted.email],
                   ["業種", submitted.industry],
                   ["今の管理方法", submitted.methods.join("、")],
                   [TOOL_NAME_LABEL, toolNameOf(submitted)],
-                  [CONCERN_LABEL, submitted.concern.trim()],
+                  [MESSAGE_LABEL, submitted.message.trim()],
                 ] as const
               )
                 .filter(([, value]) => value)
@@ -355,7 +333,7 @@ export default function LpForm() {
 
             <div className={lp.fieldWrap}>
               <label className={lp.label} htmlFor="lp-company">
-                会社名・屋号 <span className={lp.required}>必須</span>
+                会社名 <span className={lp.required}>必須</span>
               </label>
               <input
                 id="lp-company"
@@ -395,18 +373,41 @@ export default function LpForm() {
                 }}
               />
               <p className={lp.helpText} id="lp-email-help">
-                ご返信はこちらのアドレスにお送りします。迷惑メール設定をされている場合は、@pit-dock.com を許可してください。
+                ご返信はこちらのアドレスにお送りします。
               </p>
               {errorText("email")}
             </div>
 
+            <div className={`${lp.fieldWrap} ${lp.fullWidth}`}>
+              <label className={lp.label} htmlFor="lp-message">
+                {MESSAGE_LABEL} <span className={lp.required}>必須</span>
+              </label>
+              <textarea
+                id="lp-message"
+                name="message"
+                className={`${lp.textarea} ${lp.textareaLg} ${errors.message ? lp.inputError : ""}`}
+                rows={5}
+                maxLength={2000}
+                value={form.message}
+                onChange={handleText}
+                aria-invalid={!!errors.message}
+                aria-describedby={errors.message ? "lp-message-error" : undefined}
+                ref={(el) => {
+                  fieldRefs.current.message = el;
+                }}
+              />
+              {errorText("message")}
+            </div>
+
+            <hr className={lp.formDivider} />
+
             {/* 業種（ラジオ） */}
-            <fieldset className={lp.chipFieldset} aria-describedby={errors.industry ? "lp-industry-error" : undefined}>
+            <fieldset className={lp.chipFieldset}>
               <legend className={lp.chipLegend}>
-                業種 <span className={lp.required}>必須</span>
+                業種 <span className={lp.optional}>任意</span>
               </legend>
-              <div className={lp.chipGroup} data-invalid={errors.industry ? "true" : undefined}>
-                {INDUSTRIES.map((value, index) => {
+              <div className={lp.chipGroup}>
+                {INDUSTRIES.map((value) => {
                   const checked = form.industry === value;
                   return (
                     <label key={value} className={lp.chip} data-checked={checked ? "true" : "false"}>
@@ -416,14 +417,7 @@ export default function LpForm() {
                         className={lp.chipInput}
                         value={value}
                         checked={checked}
-                        onChange={() => handleSingle("industry", value)}
-                        ref={
-                          index === 0
-                            ? (el) => {
-                              fieldRefs.current.industry = el;
-                            }
-                            : undefined
-                        }
+                        onChange={() => setForm({ ...form, industry: value })}
                       />
                       <span className={lp.chipRadioMark} aria-hidden="true" />
                       <span>{value}</span>
@@ -431,16 +425,15 @@ export default function LpForm() {
                   );
                 })}
               </div>
-              {errorText("industry")}
             </fieldset>
 
             {/* 今の管理方法（チェック） */}
-            <fieldset className={lp.chipFieldset} aria-describedby={errors.methods ? "lp-methods-error" : undefined}>
+            <fieldset className={lp.chipFieldset}>
               <legend className={lp.chipLegend}>
-                今の管理方法（あてはまるものすべて） <span className={lp.required}>必須</span>
+                今の管理方法（あてはまるものすべて） <span className={lp.optional}>任意</span>
               </legend>
-              <div className={lp.chipGroup} data-invalid={errors.methods ? "true" : undefined}>
-                {METHOD_OPTIONS.map((value, index) => {
+              <div className={lp.chipGroup}>
+                {METHOD_OPTIONS.map((value) => {
                   const checked = form.methods.includes(value);
                   return (
                     <label key={value} className={lp.chip} data-checked={checked ? "true" : "false"}>
@@ -450,13 +443,6 @@ export default function LpForm() {
                         value={value}
                         checked={checked}
                         onChange={() => handleMethod(value)}
-                        ref={
-                          index === 0
-                            ? (el) => {
-                              fieldRefs.current.methods = el;
-                            }
-                            : undefined
-                        }
                       />
                       <span className={lp.chipCheck} aria-hidden="true">
                         <IconCheck />
@@ -466,8 +452,7 @@ export default function LpForm() {
                   );
                 })}
               </div>
-              {errorText("methods")}
-              {form.methods.includes(OTHER_TOOL_OPTION) && (
+              {form.methods.includes(SHIFT_TOOL_OPTION) && (
                 <div className={lp.fieldWrap}>
                   <label className={lp.label} htmlFor="lp-toolName">
                     {TOOL_NAME_LABEL} <span className={lp.optional}>任意</span>
@@ -485,27 +470,6 @@ export default function LpForm() {
                 </div>
               )}
             </fieldset>
-
-            <hr className={lp.formDivider} />
-
-            <div className={`${lp.fieldWrap} ${lp.fullWidth}`}>
-              <label className={lp.label} htmlFor="lp-concern">
-                {CONCERN_LABEL} <span className={lp.optional}>任意</span>
-              </label>
-              <textarea
-                id="lp-concern"
-                name="concern"
-                className={`${lp.textarea} ${lp.textareaLg}`}
-                rows={5}
-                maxLength={2000}
-                value={form.concern}
-                onChange={handleText}
-                aria-describedby="lp-concern-help"
-              />
-              <p className={lp.helpText} id="lp-concern-help">
-                分かる範囲で構いません。
-              </p>
-            </div>
 
             <label className={`${lp.privacyCheck} ${errors.privacy ? lp.privacyCheckError : ""}`}>
               <input
@@ -545,25 +509,9 @@ export default function LpForm() {
                     送信中…
                   </>
                 ) : (
-                  "無料相談を申し込む（30分）"
+                  "この内容で問い合わせる"
                 )}
               </button>
-              <div>
-                <p className={lp.submitNote}>
-                  送信した時点で日程が確定することはありません。翌営業日までに、日程のご相談メールをお送りします。
-                  <br />
-                  ご相談は無料です。このフォームから費用が発生することはありません。
-                </p>
-                <p className={lp.submitNoteMuted}>
-                  ※本フォームは、無料相談のお申し込み専用です。
-                  <br />
-                  営業・協業のご提案は、
-                  <a href={INQUIRY_URL} target="_blank" rel="noopener noreferrer" className={lp.submitNoteLink}>
-                    お問い合わせフォーム
-                  </a>
-                  よりご連絡ください。
-                </p>
-              </div>
             </div>
           </div>
         </form>

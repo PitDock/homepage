@@ -1,14 +1,16 @@
 import { LP_TERMS_PATH } from "../_data/config";
-import { content } from "../_data/content";
+import { content, CTA_LABEL } from "../_data/content";
+import { HeaderFrame } from "./HeaderFrame";
 import lp from "./lp.module.css";
 
 /**
- * 簡易ヘッダー。サービス名ラベルと「提供：PitDock株式会社」のクレジット、相談ボタンだけ。
+ * 簡易ヘッダー。サービス名ラベルと「提供：PitDock株式会社」のクレジット、お問い合わせボタンだけ。
+ * overHero のときは、ファーストビューの上にあるあいだ背景を透明にする。
  * PitDockのロゴ画像は使わない（Kumeru のロゴを出す）。ナビ・ハンバーガーは置かない。
  */
-export function LpHeader() {
+export function LpHeader({ overHero }: { overHero?: boolean }) {
   return (
-    <header className={lp.header} data-lp-part="header">
+    <HeaderFrame overHero={overHero}>
       <div className={lp.headerInner}>
         <div className={lp.brand}>
           {/* eslint-disable-next-line @next/next/no-img-element -- SVGをそのまま出す（最適化不要） */}
@@ -20,16 +22,25 @@ export function LpHeader() {
             className={lp.brandLogo}
             data-lp-part="header-logo"
           />
+          {overHero && (
+            // eslint-disable-next-line @next/next/no-img-element -- SVGをそのまま出す（最適化不要）
+            <img
+              src={content.brand.logoWhite}
+              alt={content.brand.label}
+              width={content.brand.logo.width}
+              height={content.brand.logo.height}
+              className={`${lp.brandLogo} ${lp.brandLogoWhite}`}
+            />
+          )}
           <a href="/" className={lp.credit} aria-label="PitDock株式会社 トップへ">
             提供：PitDock株式会社
           </a>
         </div>
         <a href="#form" className={`${lp.btn} ${lp.btnSm}`} data-lp-part="header-cta" data-lp-cta="header">
-          <span className={lp.pcOnly}>無料で相談する</span>
-          <span className={lp.spOnly}>無料相談</span>
+          {CTA_LABEL}
         </a>
       </div>
-    </header>
+    </HeaderFrame>
   );
 }
 

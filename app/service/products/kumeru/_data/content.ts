@@ -2,8 +2,8 @@ import { LP_PATH } from "./config";
 import { formatYen, kumeruOffer } from "./pricing";
 import type { LpContent, LpScenes } from "./types";
 
-export const CTA_LABEL = "無料で相談する（30分）";
-/** 相談ボタンの下の1文 */
+export const CTA_LABEL = "お問い合わせ";
+/** お問い合わせボタンの下の1文 */
 export const RISK_LINE = "";
 
 const scenes: LpScenes = {
@@ -45,24 +45,26 @@ const scenes: LpScenes = {
       { name: "コールセンター", rules: "時間帯ごとの必要人数、対応できる窓口、休憩の交代" },
     ],
   },
-  note: "上記以外の業種もお気軽にご相談ください。",
+  note: "上記以外の業種もお気軽にお問い合わせください。",
 };
+
+const LOGO_WHITE = "/brand/kumeru/kumeru-logo-horizontal-white.svg";
 
 export const content: LpContent = {
   brand: {
     label: "Kumeru",
     logo: { src: "/brand/kumeru/kumeru-logo-horizontal.svg", width: 204, height: 48 },
+    logoWhite: LOGO_WHITE,
     icons: {
       svg: "/brand/kumeru/kumeru-favicon.svg",
       png32: "/brand/kumeru/kumeru-favicon-32.png",
       apple: "/brand/kumeru/kumeru-apple-touch-icon.png",
     },
   },
-  visual: { caption: "イメージ図です（実際の画面ではありません）" },
   meta: {
     title: "Kumeru｜複雑な勤務ルールのシフトを自動で作成",
     description:
-      "勤務区分・資格要件・連勤制限などのルールを設定すれば、シフトを自動で作成します。作成したシフトは、貴社で確認して決定できます。無料相談（30分・オンライン）。",
+      "勤務区分・資格要件・連勤制限などのルールを設定すれば、シフトを自動で作成します。作成したシフトは、貴社で確認して決定できます。",
   },
   hero: {
     titleChunks: ["複雑な勤務ルールの", "シフトを、", "自動で作成します"],
@@ -104,6 +106,23 @@ export const content: LpContent = {
       { text: "Kumeruが自動でシフトを作成", own: true },
       { text: "担当者が確認し、従業員に共有" },
     ],
+    diagram: {
+      heading: "希望休の収集から、共有・連携まで",
+      collect: {
+        label: "従業員がKumeru上で希望を提出",
+        items: [
+          { who: "従業員A", wish: "10日に休みたい" },
+          { who: "従業員B", wish: "土日に休みたい" },
+          { who: "従業員C", wish: "24日に休みたい" },
+        ],
+      },
+      core: { logo: LOGO_WHITE, text: "希望休を1か所に集め、設定したルールに沿ってシフトを自動で作成" },
+      outputs: [
+        { title: "担当者が確認", items: ["ルール違反チェック", "シフトの修正"] },
+        { title: "従業員に共有", items: ["シフト表の作成", "シフト表の共有"] },
+        { title: "外部システムと連携", items: ["勤怠管理", "給与計算"], more: true },
+      ],
+    },
     rules: {
       heading: "設定する勤務ルールの例",
       items: [
@@ -220,10 +239,9 @@ export const content: LpContent = {
   pricing: {
     offer: kumeruOffer,
     copy: {
-      lead: "初期費用は、貴社の勤務ルールに合わせて決めます。月額は、規模に応じてお見積りします。",
       initialHeading: "初期費用（税別）",
       includesLabel: "主な内容",
-      startingNote: "要件に応じて変動します。まずはお気軽にご相談ください。",
+      startingNote: "要件に応じて変動します。",
       monthlyHeading: "月額（税別）",
       startingMonthlyNote: "従業員数や拠点数などの規模に応じて、ご契約前にお見積りします。",
     },
@@ -237,8 +255,8 @@ export const content: LpContent = {
     lead: "勤務ルールの洗い出しから設定、運用開始後の保守まで、弊社が担当します。",
     steps: [
       {
-        title: "無料相談（30分）",
-        body: "今の管理方法と、困っていることをお聞きします。",
+        title: "お問い合わせ・お打ち合わせ",
+        body: "メールやオンラインで、今の管理方法と、困っていることをお聞きします。",
       },
       {
         title: "要件整理",
@@ -263,6 +281,6 @@ export const content: LpContent = {
     path: LP_PATH,
     titleLines: ["複雑な勤務ルールの", "シフトを、自動で作成します"],
     titleSize: 40,
-    subLines: ["貴社の勤務区分・資格要件・連勤制限に合わせて", "無料相談（30分・オンライン）"],
+    subLines: ["貴社の勤務区分・資格要件・連勤制限に合わせて設定"],
   },
 };

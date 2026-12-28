@@ -9,7 +9,6 @@ import { ProvisionalBanner } from "./Provisional";
 import {
   FlowList,
   FormSection,
-  LpCtaBand,
   LpHero,
   LpSectionHeading,
 } from "./sections";
@@ -20,7 +19,7 @@ export default function LpPage({ access }: { access: Exclude<LpAccess, "off"> })
   const showMarks = access === "preview";
 
   return (
-    <LpShell>
+    <LpShell overHero>
       {showMarks && (
         <ProvisionalBanner>
           確認用の表示です。価格や取引条件に未確定の項目があり、公開できません。
@@ -40,12 +39,10 @@ export default function LpPage({ access }: { access: Exclude<LpAccess, "off"> })
       <FlowList />
       <PricingSection showMarks={showMarks} />
 
-      <LpCtaBand />
-
       <FormSection>
-        <LpSectionHeading>無料相談のお申し込み</LpSectionHeading>
+        <LpSectionHeading>お問い合わせ</LpSectionHeading>
         <p className={lp.formLead}>
-          入力は1分ほどで完了します。詳しい内容は、当日お話しいただければ大丈夫です。
+          お気軽にお問い合わせください。
         </p>
         <LpForm />
       </FormSection>

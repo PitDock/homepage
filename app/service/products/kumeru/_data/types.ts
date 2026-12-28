@@ -26,11 +26,21 @@ export type LpAbout = {
   values: { pain: string; icon: LpReasonIcon; title: string; body: string }[];
 };
 
+/** 希望休の収集から、確認・共有・外部システム連携までの流れ図 */
+export type LpDiagram = {
+  heading: string;
+  collect: { label: string; items: { who: string; wish: string }[] };
+  core: { logo: string; text: string };
+  /** more＝カードの右下に「など」を付ける */
+  outputs: { title: string; items: string[]; more?: boolean }[];
+};
+
 /** しくみ。own＝このサービスが行うこと（強調する手順） */
 export type LpMechanism = {
   heading: string;
   lead: string;
   steps: { text: string; own?: boolean }[];
+  diagram: LpDiagram;
   rules: { heading: string; items: { name: string; example: string }[]; note: string };
 };
 
@@ -55,7 +65,6 @@ export type LpFeatures = {
 export type LpPricing = {
   offer: YenOffer;
   copy: {
-    lead: string;
     initialHeading: string;
     includesLabel: string;
     /** 初期費用の金額の下の文 */
@@ -74,10 +83,10 @@ export type LpContent = {
     label: string;
     /** ロゴ（label は代替テキストになる） */
     logo: { src: string; width: number; height: number };
+    /** 濃い背景に置く白いロゴ（寸法は logo と同じ） */
+    logoWhite: string;
     icons: { svg: string; png32: string; apple: string };
   };
-  /** ヒーロー図の直下のキャプション（図は実際の画面ではないことを示す） */
-  visual: { caption: string };
   meta: { title: string; description: string };
   hero: {
     /** 改行位置の単位。それぞれを inline-block にして、文節の途中で折り返さないようにする */

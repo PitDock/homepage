@@ -4,7 +4,7 @@
  */
 
 .lpRoot {
-  --lx-container: 1120px;
+  --lx-container: 1200px;
   --lx-gutter: 20px;
   --lx-sec-y: 64px;
   --lx-header-h: 56px;
@@ -49,8 +49,7 @@
   outline-offset: 3px;
 }
 
-.lpRoot [data-dark] :focus-visible,
-.lpRoot [data-lp-part="band"] :focus-visible {
+.lpRoot [data-dark] :focus-visible {
   outline-color: var(--lx-focus-on-dark);
 }
 
@@ -100,6 +99,7 @@
 .brand {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
   line-height: 1.35;
 }
@@ -140,22 +140,22 @@
   }
 }
 
+/* ファーストビューの上にあるあいだは透明にして、白いロゴを出す */
+.header { transition: background-color 0.2s, border-color 0.2s; }
+.brandLogoWhite { display: none; }
+
+.header[data-clear="true"] {
+  background: transparent;
+  border-bottom-color: transparent;
+  color: #ffffff;
+}
+
+.header[data-clear="true"] .credit { color: #ffffff; }
+.header[data-clear="true"] .brandLogo:not(.brandLogoWhite) { display: none; }
+.header[data-clear="true"] .brandLogoWhite { display: block; }
+
 .main {
   padding-top: var(--lx-header-h);
-}
-
-.pcOnly {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .pcOnly {
-    display: inline;
-  }
-
-  .spOnly {
-    display: none;
-  }
 }
 
 /* ===== ボタン ===== */
@@ -169,8 +169,8 @@
   padding: 0 32px;
   border: var(--lx-btn-border);
   border-radius: var(--lx-btn-radius);
-  background: var(--lx-primary);
-  color: var(--lx-on-primary);
+  background: var(--lx-btn-bg);
+  color: var(--lx-btn-text);
   box-shadow: var(--lx-btn-shadow);
   font-family: inherit;
   font-size: 17px;
@@ -182,7 +182,7 @@
 }
 
 .btn:hover {
-  background: var(--lx-primary-hover);
+  background: var(--lx-btn-hover);
 }
 
 .btn:active {
@@ -201,24 +201,12 @@
   font-size: 15px;
 }
 
-/* 長いラベル（「無料で相談する（30分・オンライン）」）が1行に収まるように */
+/* 狭い画面では左右の余白を詰める */
 @media (max-width: 767px) {
   .btn:not(.btnSm) {
     padding: 0 16px;
     font-size: 16px;
   }
-}
-
-.btnBand {
-  border: var(--lx-band-btn-border, 0 solid transparent);
-  background: var(--lx-band-btn-bg);
-  color: var(--lx-band-btn-text);
-  box-shadow: none;
-}
-
-.btnBand:hover {
-  background: var(--lx-band-btn-bg);
-  opacity: 0.92;
 }
 
 .textLink {
@@ -246,8 +234,7 @@
 }
 
 @media (max-width: 767px) {
-  .ctaRow .btn,
-  .heroActions .btn {
+  .ctaRow .btn {
     width: 100%;
   }
 }
@@ -300,25 +287,29 @@
   padding: 0 var(--lx-gutter);
 }
 
-.h2Wrap {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
 .h2 {
   font-family: var(--lx-font-head);
   font-size: var(--lx-h2);
-  line-height: 1.4;
+  line-height: 1.35;
   font-weight: 700;
   font-feature-settings: "palt" 1;
+  word-break: auto-phrase;
+  text-wrap: balance;
 }
 
 .lead {
   margin-top: 16px;
   color: var(--lx-text-sub);
   font-size: 16px;
-  line-height: 1.9;
+  line-height: 1.95;
+  text-wrap: pretty;
+}
+
+@media (min-width: 1024px) {
+  .lead {
+    margin-top: 24px;
+    font-size: 18px;
+  }
 }
 
 .note {
@@ -328,151 +319,103 @@
   line-height: 1.8;
 }
 
-/* ===== 1. ファーストビュー ===== */
-
-.hero {
-  position: relative;
-  padding: 40px 0 56px;
-  background: var(--lx-bg);
-}
-
-.heroInner {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 40px;
-  align-items: center;
-  max-width: var(--lx-container);
-  margin: 0 auto;
-  padding: 0 var(--lx-gutter);
-}
-
-@media (min-width: 1024px) {
-  .hero {
-    padding-bottom: 80px;
-  }
-
-  .heroInner {
-    grid-template-columns: minmax(0, 1fr) var(--lx-visual-w, 440px);
-    gap: 56px;
-  }
-}
-
-.heroTitle {
-  font-family: var(--lx-font-head);
-  font-size: var(--lx-h1);
-  line-height: 1.45;
-  font-weight: 700;
-  font-feature-settings: "palt" 1;
-}
-
-.chunk {
-  display: inline-block;
-}
-
-.heroSub {
-  margin-top: 20px;
-  color: var(--lx-text-sub);
-  font-size: 17px;
-  line-height: 2;
-}
-
-.heroTags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-top: 24px;
-}
-
-.heroTagsLabel {
-  color: var(--lx-text-muted);
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.heroActions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: 32px;
-}
-
-.visual {
-  min-width: 0;
-}
-
-.visualFigure {
-  margin: 0;
-}
-
-.visualCaption {
-  margin-top: 12px;
-  color: var(--lx-text-muted);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-/* ===== 5. 導入の流れ ===== */
+/* ===== 5. 導入の流れ: アイコンを線でつなぐ（SP・タブレットは縦、PC は横） ===== */
 
 .flowList {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: 32px;
   margin-top: 40px;
-}
-
-@media (min-width: 1024px) {
-  .flowList {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
 }
 
 .flowStep {
   position: relative;
   display: grid;
-  align-content: start;
   grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 16px;
   align-items: start;
-}
-
-@media (min-width: 1024px) {
-  .flowStep {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 14px;
-  }
+  gap: 20px;
 }
 
 .flowMark {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  background: var(--lx-ink);
+  color: #ffffff;
+}
+
+/* 最後の「月額で保守」は続いていくので色を変える */
+.flowStep:last-child .flowMark {
+  background: var(--deco-apricot);
+  color: var(--lx-ink);
+}
+
+.flowStep:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 72px;
+  bottom: -32px;
+  left: 34px;
+  border-left: 4px solid var(--lx-ink);
+}
+
+.flowNum {
+  color: var(--lx-primary);
   font-family: var(--lx-font-num);
+  font-size: 22px;
   font-weight: 700;
+  line-height: 1.2;
 }
 
 .flowTitle {
-  font-family: var(--lx-font-head);
-  font-size: 16px;
-  line-height: 1.6;
+  margin-top: 4px;
+  font-size: 19px;
+  line-height: 1.5;
   font-weight: 700;
 }
 
 .flowText {
-  margin-top: 4px;
-  color: var(--lx-text-muted);
-  font-size: 14px;
+  margin-top: 6px;
+  color: var(--lx-text-sub);
+  font-size: 16px;
   line-height: 1.8;
 }
 
-/* ===== 6. 料金（parts.module.css の TierPricing） ===== */
+@media (min-width: 1024px) {
+  .flowList {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 28px;
+    margin-top: 56px;
+  }
+
+  .flowStep {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .flowMark {
+    width: 88px;
+    height: 88px;
+  }
+
+  .flowStep:not(:last-child)::after {
+    top: 42px;
+    right: -28px;
+    bottom: auto;
+    left: 88px;
+    border-top: 4px solid var(--lx-ink);
+    border-left: 0;
+  }
+
+  .flowText {
+    font-size: 15px;
+  }
+}
 
 /* ===== 定義リスト（データの扱い・取引条件） ===== */
 
@@ -512,46 +455,7 @@
   gap: 4px;
 }
 
-/* ===== 10. CTA帯 ===== */
-
-.band {
-  padding: var(--lx-band-outer-pad, 0);
-  background: var(--lx-band-outer, var(--lx-band-bg));
-  color: var(--lx-on-band);
-  text-align: center;
-}
-
-.bandInner {
-  position: relative;
-  max-width: var(--lx-band-inner-max, var(--lx-container));
-  margin: 0 auto;
-  padding: var(--lx-band-pad, 72px 24px);
-  border-radius: var(--lx-band-radius, 0);
-  background: var(--lx-band-inner, transparent);
-  overflow: hidden;
-}
-
-.bandHeading {
-  position: relative;
-  font-family: var(--lx-font-head);
-  font-size: var(--lx-band-h, 28px);
-  line-height: 1.5;
-  font-weight: 700;
-  font-feature-settings: "palt" 1;
-}
-
-.bandAction {
-  position: relative;
-  margin-top: 32px;
-}
-
-@media (max-width: 767px) {
-  .bandAction .btn {
-    width: 100%;
-  }
-}
-
-/* ===== 11. 相談フォーム ===== */
+/* ===== 11. お問い合わせフォーム ===== */
 
 .formLead {
   margin-top: 16px;
@@ -592,14 +496,6 @@
   margin: 8px 0 0;
   border: none;
   border-top: 1px solid var(--lx-line);
-}
-
-.formDividerLabel {
-  grid-column: 1 / -1;
-  margin: -20px 0 -8px;
-  color: var(--lx-text-muted);
-  font-size: 13px;
-  line-height: 1.6;
 }
 
 .label {
@@ -824,10 +720,6 @@
   box-shadow: inset 0 0 0 4px var(--lx-chip-mark-fg);
 }
 
-.chipGroup[data-invalid="true"] .chip:not([data-checked="true"]) {
-  border-color: var(--lx-error);
-}
-
 /* プライバシーポリシー同意 */
 
 .privacyCheck {
@@ -908,26 +800,6 @@
   line-height: 1.8;
 }
 
-.submitNoteMuted {
-  margin-top: 16px;
-  padding: 12px 16px;
-  border: 1px solid var(--lx-line);
-  border-radius: var(--lx-input-radius);
-  font-size: 13px;
-  line-height: 1.8;
-}
-
-.submitNoteLink {
-  color: var(--lx-link);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.submitNoteLink:hover {
-  text-decoration: none;
-}
-
 .submitError {
   grid-column: 1 / -1;
   padding: 16px 20px;
@@ -981,31 +853,6 @@
 .successText {
   font-size: 16px;
   line-height: 2;
-}
-
-.successSteps {
-  counter-reset: step;
-  margin-top: 32px;
-  border-top: 1px solid var(--lx-line);
-}
-
-.successStepItem {
-  counter-increment: step;
-  position: relative;
-  padding: 14px 0 14px 40px;
-  border-bottom: 1px solid var(--lx-line);
-  font-size: 15px;
-  line-height: 1.8;
-}
-
-.successStepItem::before {
-  content: counter(step, decimal-leading-zero);
-  position: absolute;
-  top: 14px;
-  left: 0;
-  font-family: var(--lx-font-num);
-  font-weight: 700;
-  color: var(--lx-link);
 }
 
 .successClosing {
@@ -1195,10 +1042,6 @@
   .formGrid {
     grid-template-columns: 1fr;
     gap: 24px;
-  }
-
-  .formDividerLabel {
-    margin-top: -16px;
   }
 
   .privacyErrorRow {

@@ -1,4 +1,4 @@
-import { CONCERN_LABEL, TOOL_NAME_LABEL } from "../_data/form";
+import { MESSAGE_LABEL, ONLINE_NOTE, TOOL_NAME_LABEL } from "../_data/form";
 import { LP_PATH } from "../_data/config";
 import { PRODUCTION_URL } from "../../../../../lib/seo/site";
 
@@ -8,15 +8,17 @@ export type AutoReplyInput = {
   name: string;
   email: string;
   company: string;
+  /** 任意。空なら行を出さない */
   industry: string;
+  /** 任意。空なら行を出さない */
   methods: string[];
-  /** 「他のツール」を選んだときのツール名（任意）。空なら行を出さない */
+  /** 「シフト作成ツール」を選んだときのツール名（任意）。空なら行を出さない */
   toolName: string;
-  concern: string;
+  message: string;
 };
 
 /**
- * KumeruのLPの無料相談の申込者へ、自動返信メールを送る。
+ * KumeruのLPのお問い合わせをした方へ、自動返信メールを送る。
  * 方針は lib/mail/send-auto-reply.ts と同じ（送信専用・失敗しても例外を投げない・環境変数が無ければ何もしない）。
  */
 export async function sendAutoReply(input: AutoReplyInput): Promise<void> {
@@ -28,24 +30,26 @@ export async function sendAutoReply(input: AutoReplyInput): Promise<void> {
   const lines = [
     `${input.name} 様`,
     "",
-    `この度は、Kumeruの無料相談にお申し込みいただきありがとうございます。`,
+    `この度は、Kumeruにお問い合わせいただきありがとうございます。`,
     "以下の内容で承りました。",
     "",
-    "担当者より、翌営業日（土日祝を除く）中にご連絡し、日程を調整させていただきます。",
-    "当日までにご準備いただくものはありません。",
+    "担当者より、翌営業日（土日祝を除く）までにメールでご返信します。",
+    ONLINE_NOTE,
     "",
     "────────────────────────────",
     `お名前: ${input.name}`,
     `メールアドレス: ${input.email}`,
-    `会社名・屋号: ${input.company}`,
-    `業種: ${input.industry}`,
-    `今の管理方法: ${input.methods.join(" / ")}`,
+    `会社名: ${input.company}`,
+    ...(input.industry ? [`業種: ${input.industry}`] : []),
+    ...(input.methods.length > 0 ? [`今の管理方法: ${input.methods.join(" / ")}`] : []),
     ...(input.toolName ? [`${TOOL_NAME_LABEL}: ${input.toolName}`] : []),
-    ...(input.concern ? ["", `${CONCERN_LABEL}:`, input.concern] : []),
+    "",
+    `${MESSAGE_LABEL}:`,
+    input.message,
     "────────────────────────────",
     "",
     "※このメールは送信専用のアドレスから配信しているため、ご返信いただけません。",
-    "　ご予定の変更やご質問は、担当者からお送りするご連絡メールにご返信ください。",
+    "　追加のご質問は、担当者からお送りするご連絡メールにご返信ください。",
     "",
     "お話できるのを楽しみにしております。",
     "",
@@ -65,7 +69,7 @@ export async function sendAutoReply(input: AutoReplyInput): Promise<void> {
     body: JSON.stringify({
       from,
       to: [input.email],
-      subject: `【Kumeru】無料相談のお申し込みを受け付けました`,
+      subject: `【Kumeru】お問い合わせを受け付けました`,
       text: lines.join("\n"),
     }),
   });
