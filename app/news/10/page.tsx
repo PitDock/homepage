@@ -61,7 +61,7 @@ export default function News10Page() {
               <div className={s.dataRow}>
                 <dt className={s.dataLabel}>ナビゲーション</dt>
                 <dd className={s.dataValue}>
-                  ヘッダー・フッターを刷新し、各サービス（DX/AXコンサルティング・システム開発・技術顧問・自社プロダクト）のページへ移動しやすく改善
+                  ヘッダー・フッターを刷新し、各サービス（DX/AXコンサルティング・システム開発・技術顧問・プロダクト）のページへ移動しやすく改善
                 </dd>
               </div>
               <div className={s.dataRow}>

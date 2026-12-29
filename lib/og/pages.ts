@@ -77,9 +77,9 @@ export const OG_PAGES = {
   "/service/products": {
     kind: "page",
     path: "/service/products",
-    titleLines: ["自社プロダクト"],
+    titleLines: ["プロダクト"],
     titleSize: 56,
-    subLines: ["PitDock株式会社が開発・運営する自社プロダクト一覧。"],
+    subLines: ["PitDock株式会社が開発・運営するプロダクト一覧。"],
   },
   // lead がないため、app/company-info/layout.tsx の description の2文目を使う（1文目は見出しと同じ内容のため）
   "/company-info": {

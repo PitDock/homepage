@@ -5,7 +5,7 @@ import { HOME_OG_IMAGE, SITE_NAME } from "../../lib/seo/site";
 export const metadata: Metadata = createPageMetadata({
   title: "News",
   description:
-    "PitDock株式会社の最新情報・プレスリリース一覧。新サービス開始、メディア掲載、自社プロダクトのアップデートなどをお届けします。",
+    "PitDock株式会社の最新情報・プレスリリース一覧。新サービス開始、メディア掲載、弊社プロダクトのアップデートなどをお届けします。",
   path: "/news",
   // ページ別OGPは作らず、トップページの画像を使う
   image: HOME_OG_IMAGE,

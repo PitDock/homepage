@@ -12,7 +12,7 @@ const routes: { path: string; lastModified: string; changeFrequency?: MetadataRo
   { path: "/service/dx-ax", lastModified: "2026-11-03", changeFrequency: "monthly", priority: 0.9 },
   { path: "/service/system-dev", lastModified: "2026-11-03", changeFrequency: "monthly", priority: 0.9 },
   { path: "/service/tech-advisor", lastModified: "2026-11-03", changeFrequency: "monthly", priority: 0.9 },
-  { path: "/service/products", lastModified: "2026-12-28", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/service/products", lastModified: "2026-12-29", changeFrequency: "weekly", priority: 0.9 },
   { path: "/service/products/kumeru", lastModified: "2026-12-28", changeFrequency: "weekly", priority: 0.9 },
   { path: "/service/products/duosub", lastModified: "2026-10-07", changeFrequency: "weekly", priority: 0.9 },
   { path: "/service/products/duosub/terms", lastModified: "2026-11-03", changeFrequency: "yearly", priority: 0.4 },
