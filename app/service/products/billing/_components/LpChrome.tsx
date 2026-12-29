@@ -1,0 +1,53 @@
+import { LP_TERMS_PATH } from "../_data/config";
+import { content } from "../_data/content";
+import lp from "./lp.module.css";
+
+/**
+ * 簡易ヘッダー。サービス名ラベルと相談ボタンだけ。提供元の表記はフッターに置く。
+ * PitDockのロゴ画像は使わない。ナビ・ハンバーガーは置かない。
+ */
+export function LpHeader({ formHref }: { formHref: string }) {
+  return (
+    <header className={lp.header} data-lp-part="header">
+      <div className={lp.headerInner}>
+        <div className={lp.brand}>
+          <span className={lp.brandLabel} data-lp-part="header-label">
+            {content.brand.label}
+          </span>
+        </div>
+        <a href={formHref} className={`${lp.btn} ${lp.btnSm}`} data-lp-part="header-cta" data-lp-cta="header">
+          <span className={lp.pcOnly}>無料で相談する</span>
+          <span className={lp.spOnly}>無料相談</span>
+        </a>
+      </div>
+    </header>
+  );
+}
+
+/** 簡易フッター。提供元・規約へのリンク・コピーライトだけ */
+export function LpFooter() {
+  return (
+    <footer className={lp.footer} data-lp-part="footer">
+      <div className={lp.footerInner}>
+        <p className={lp.footerName}>
+          <a href="/">提供：PitDock株式会社</a>
+        </p>
+        <ul className={lp.footerLinks} role="list">
+          <li>
+            <a href="/company-info">会社概要</a>
+          </li>
+          <li>
+            <a href="/privacy">プライバシーポリシー</a>
+          </li>
+          <li>
+            <a href="/personal-info">個人情報の取り扱いについて</a>
+          </li>
+          <li>
+            <a href={LP_TERMS_PATH}>取引条件</a>
+          </li>
+        </ul>
+      </div>
+      <p className={lp.footerCopy}>© {new Date().getFullYear()} PitDock株式会社</p>
+    </footer>
+  );
+}

@@ -16,6 +16,7 @@ import { HowToTabs } from "./_components/HowToTabs";
 import { PipDiagram } from "./_components/PipDiagram";
 import { StickyStoreBar } from "./_components/StickyStoreBar";
 import s from "./page.module.css";
+import { DUOSUB_CONTACT_URL } from "../contact-links";
 
 const PAGE_PATH = "/service/products/duosub";
 const PAGE_TITLE = "Duosub｜海外ドラマ・YouTubeを日英字幕で観る英語学習アプリ";
@@ -63,7 +64,6 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const CONTACT_URL = "https://forms.gle/SZQG3Hra9YyfNSh16";
 const OFFICIAL_X_URL = "https://x.com/duosub_app";
 const OFFICIAL_INSTAGRAM_URL = "https://www.instagram.com/duosub_app/";
 const OFFICIAL_TIKTOK_URL = "https://www.tiktok.com/@duosub1";
@@ -456,6 +456,13 @@ export default function DuosubPage() {
                   </details>
                 ))}
               </div>
+              <div className={s.faqContact}>
+                <p>お気軽にお問い合わせください。</p>
+                <a href={DUOSUB_CONTACT_URL} target="_blank" rel="noopener noreferrer" className={s.contactBtn}>
+                  お問い合わせ
+                  <span className={s.srOnly}>（新しいタブで開きます）</span>
+                </a>
+              </div>
             </div>
           </section>
 
@@ -485,7 +492,7 @@ export default function DuosubPage() {
             { href: "/company-info", label: "会社概要" },
             { href: "/privacy", label: "プライバシーポリシー" },
             { href: "/service/products/duosub/terms", label: "利用規約" },
-            { href: CONTACT_URL, label: "お問い合わせ" },
+            { href: DUOSUB_CONTACT_URL, label: "お問い合わせ" },
           ]}
           socialNavLabel="Duosub公式SNS"
           social={[

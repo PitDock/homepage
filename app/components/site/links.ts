@@ -27,7 +27,7 @@ export const serviceNavItems = [
   { label: "DX/AXコンサルティング", href: "/service/dx-ax" },
   { label: "システム開発", href: "/service/system-dev" },
   { label: "技術顧問", href: "/service/tech-advisor" },
-  { label: "自社プロダクト", href: "/service/products" },
+  { label: "プロダクト", href: "/service/products" },
 ];
 
 /** ヘッダー・メニュー用（「サービス」に下層リンクを付け、フッターには載せない「パートナー募集」を加える） */

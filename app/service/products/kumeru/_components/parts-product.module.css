@@ -1,0 +1,129 @@
+/*
+ * 製品紹介の部品（parts-product.tsx）。
+ * 色・書体は、テーマのトークン（--lx-*）だけを使う。
+ */
+
+.label { color: var(--lx-text-muted); font-size: 14px; font-weight: 700; line-height: 1.6; }
+
+.cardTitle { font-size: 18px; font-weight: 700; line-height: 1.55; word-break: auto-phrase; }
+
+.cardText { text-wrap: pretty; margin-top: 8px; color: var(--lx-text-sub); font-size: 16px; line-height: 1.85; }
+
+.subTitle { margin-top: 72px; color: var(--lx-text); font-size: 22px; font-weight: 700; line-height: 1.5; font-feature-settings: "palt" 1; }
+
+@media (min-width: 1024px) {
+  .subTitle { margin-top: 96px; font-size: 26px; }
+}
+
+/* ===== ○○とは ===== */
+
+.aboutList { margin-top: 24px; }
+
+.aboutItem { display: grid; gap: 28px; padding: 40px 0; border-top: 1px solid var(--lx-line); }
+.aboutItem:first-child { border-top: 0; }
+
+.aboutTitle { font-size: 22px; font-weight: 700; line-height: 1.5; word-break: auto-phrase; font-feature-settings: "palt" 1; }
+
+.aboutPain { margin-top: 20px; }
+.aboutPainText { margin-top: 2px; color: var(--lx-text-muted); font-size: 15px; line-height: 1.8; }
+
+@media (min-width: 1024px) {
+  .aboutItem { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 64px; align-items: center; padding: 56px 0; }
+  .aboutItem:last-child { padding-bottom: 0; }
+  .aboutTitle { font-size: 26px; }
+}
+
+/* ===== しくみ: 番号つきの手順 ===== */
+
+.mechList { display: grid; gap: 12px; margin-top: 32px; }
+
+.mechCol { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; min-width: 0; padding: 20px; border-radius: 12px; background: #ffffff; }
+.mechCol[data-own="true"] { background: var(--lx-ink); color: #ffffff; }
+.mechNum { color: var(--lx-primary); font-family: var(--lx-font-num); font-size: 32px; font-weight: 700; line-height: 1; }
+.mechCol[data-own="true"] .mechNum { color: var(--deco-apricot); }
+.mechTitle { font-size: 17px; font-weight: 700; line-height: 1.6; word-break: auto-phrase; }
+
+@media (min-width: 768px) {
+  .mechList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+}
+
+@media (min-width: 1024px) {
+  .mechList { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mechCol { padding: 24px 20px; }
+}
+
+/* 設定する勤務ルールの例 */
+.rules { margin-top: 20px; border-bottom: 1px solid var(--lx-line); }
+.rules > div { padding: 16px 0; border-top: 1px solid var(--lx-line); }
+.rules dt { font-size: 17px; font-weight: 700; line-height: 1.7; }
+.rules dd { color: var(--lx-text-sub); font-size: 16px; line-height: 1.8; }
+
+@media (min-width: 768px) {
+  .rules > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: baseline; gap: 24px; padding: 18px 0; }
+}
+
+/* ===== 現場ごとの使い方: 線で区切った2列 ===== */
+
+.sceneList { display: grid; gap: 36px; margin-top: 40px; }
+.scene { min-width: 0; padding-top: 20px; border-top: 3px solid var(--lx-ink); }
+.sceneTitle { font-size: 21px; font-weight: 700; line-height: 1.5; }
+.sceneRules { margin-top: 16px; }
+.sceneRuleList { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.sceneRuleList li { padding: 4px 12px; border-radius: 4px; background: var(--lx-soft-warm); color: var(--lx-text); font-size: 14px; line-height: 1.7; }
+
+@media (min-width: 768px) {
+  .sceneList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 40px; }
+  .sceneTitle { font-size: 23px; }
+}
+
+.more { display: grid; margin-top: 20px; border-bottom: 1px solid var(--lx-line); }
+.more > div { padding: 16px 0; border-top: 1px solid var(--lx-line); }
+.more dt { font-size: 16px; font-weight: 700; line-height: 1.6; }
+.more dd { margin-top: 2px; color: var(--lx-text-sub); font-size: 15px; line-height: 1.8; }
+
+@media (min-width: 768px) {
+  .more { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+}
+
+/* ===== 機能: 土台＋追加 ===== */
+
+.featJoin { display: grid; gap: 16px; margin-top: 40px; }
+
+.featGroup { position: relative; min-width: 0; padding: 32px 22px; border-radius: 16px; background: var(--lx-ink); color: #ffffff; }
+.featGroup + .featGroup { background: var(--fig-warm); color: var(--lx-ink); }
+
+.featGroup .cardText { margin-top: 4px; color: #c9dbe3; }
+.featGroup + .featGroup .cardText { color: var(--lx-ink); }
+
+/* 2つの面をつなぐ「＋」 */
+.featGroup + .featGroup::before {
+  content: "";
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  margin-left: -28px;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--lx-ink) 0 0) center / 22px 4px no-repeat,
+    linear-gradient(var(--lx-ink) 0 0) center / 4px 22px no-repeat,
+    #ffffff;
+}
+
+.featHead { font-size: 20px; font-weight: 700; line-height: 1.5; font-feature-settings: "palt" 1; }
+.featList { display: grid; gap: 28px; margin-top: 28px; }
+.feat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
+.icon { display: inline-flex; color: var(--deco-apricot); --icon-knock: var(--lx-ink); }
+.featGroup + .featGroup .icon { color: var(--lx-ink); --icon-knock: var(--fig-warm); }
+
+@media (min-width: 768px) {
+  .featGroup { padding: 44px 40px; }
+  .featHead { font-size: 23px; }
+}
+
+@media (min-width: 1024px) {
+  .featJoin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .featGroup + .featGroup { padding-left: 56px; }
+  .featGroup + .featGroup::before { top: 50%; left: -8px; margin-top: -28px; }
+}

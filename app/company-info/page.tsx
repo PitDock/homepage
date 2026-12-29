@@ -41,7 +41,7 @@ export default function CompanyPage() {
                   <li>DX・AXコンサルティング</li>
                   <li>システム開発</li>
                   <li>技術顧問</li>
-                  <li>自社プロダクトの開発・運営</li>
+                  <li>プロダクトの開発・運営</li>
                 </ul>
               </dd>
             </div>

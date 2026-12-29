@@ -1,0 +1,139 @@
+/*
+ * Kumeru のLP（/service/products/kumeru）のテーマ。
+ * ロゴの2色（深い青緑・あんず）を面で使う。濃い面（--lx-ink）＋白＋淡い青緑、お問い合わせボタンと「自動で決まったところ」だけあんず。
+ * 図はシフト表のマス目でそろえる。トークン（--lx-*）はこのルートに閉じる。
+ */
+
+.root {
+  --lx-ink: #0d3447;
+  --lx-on-ink-sub: #c9dbe3;
+  --lx-bg: #ffffff;
+  --lx-bg-alt: #edf4f7;
+  --lx-surface: #ffffff;
+  --lx-soft: #edf4f7;
+  --lx-soft-warm: #fdeee2;
+  --lx-line: #d3dfe5;
+  --lx-line-strong: #6d7f89;
+  --lx-text: #10242e;
+  --lx-text-sub: #344954;
+  --lx-text-muted: #536670;
+  --lx-primary: #1f5e7a;
+  --lx-on-primary: #ffffff;
+  --lx-link: #1b5570;
+  --lx-focus: #1f5e7a;
+  --lx-focus-on-dark: #ffd9a8;
+  --lx-focus-ring: rgba(31, 94, 122, 0.24);
+  --lx-error: #c62828;
+  --lx-error-bg: #fdecec;
+
+  /* あんずは塗りだけに使う（白地の文字・細い線には使わない） */
+  --deco-apricot: #f2b48a;
+
+  /* 図のマス目（淡い・中間・空き）。濃い色は --lx-primary */
+  --fig-a: #cfe3eb;
+  --fig-b: #8dbccf;
+  --fig-empty: #e3ebef;
+  --fig-warm: #fbe2d0;
+
+  --lx-radius-md: 12px;
+  --lx-font-head: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  --lx-font-body: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", sans-serif;
+  --lx-font-num: "Inter", "Noto Sans JP", sans-serif;
+  --lx-h1: clamp(32px, 9.4vw, 40px);
+  --lx-h2: 30px;
+
+  /* お問い合わせボタン: どの背景でもあんず＋濃い文字 */
+  --lx-btn-bg: var(--deco-apricot);
+  --lx-btn-text: var(--lx-ink);
+  --lx-btn-hover: #f7c5a3;
+  --lx-btn-radius: 8px;
+  --lx-btn-border: 0 solid transparent;
+  --lx-btn-shadow: none;
+  --lx-btn-active-shadow: none;
+  --lx-btn-active-move: translateY(1px);
+
+  /* ヘッダー・フッター */
+  --lx-header-bg: #ffffff;
+  --lx-header-text: var(--lx-text);
+  --lx-header-sub: var(--lx-text-muted);
+  --lx-header-border: 1px solid var(--lx-line);
+  --lx-footer-bg: #ffffff;
+  --lx-footer-text: var(--lx-text);
+  --lx-footer-sub: var(--lx-text-muted);
+  --lx-footer-link: var(--lx-link);
+  --lx-footer-border: 1px solid var(--lx-line);
+
+  /* フォーム */
+  --lx-form-radius: 16px;
+  --lx-form-border: 0 solid transparent;
+  --lx-input-radius: 8px;
+  --lx-input-border-w: 1.5px;
+  --lx-chip-radius: 8px;
+  --lx-chip-border-w: 1.5px;
+  --lx-chip-on-bg: #edf4f7;
+  --lx-chip-on-text: #1b5570;
+  --lx-chip-on-border: #1f5e7a;
+  --lx-chip-mark-bg: #1f5e7a;
+  --lx-chip-mark-fg: #ffffff;
+
+  /* 追従CTA */
+  --lx-sticky-bg: #ffffff;
+  --lx-sticky-border: 1px solid var(--lx-line);
+}
+
+/* globals.css の body（ダーク）がオーバースクロール時に見えないようにする（var() は使えないので色を直書き） */
+:global(body):has(.root) {
+  background: #ffffff;
+}
+
+@media (min-width: 768px) {
+  .root {
+    --lx-h1: 52px;
+    --lx-h2: 38px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .root {
+    --lx-h1: clamp(44px, 4.4vw, 58px);
+    --lx-h2: 44px;
+  }
+}
+
+/* ===== 背景: 白と淡い青緑を交互に。ヒーローとCTA帯だけ濃い面 ===== */
+
+.root [data-lp-part="mechanism"],
+.root [data-lp-part="comparison"],
+.root [data-lp-part="form"] {
+  background: var(--lx-soft);
+}
+
+/* ===== フォーム ===== */
+
+.root [data-lp-part="form"] input:focus,
+.root [data-lp-part="form"] textarea:focus {
+  border-color: var(--lx-primary);
+}
+
+/* 長い業種（放課後等デイサービス・児童発達支援）が2行になっても形が崩れないように */
+.root [data-lp-part="form"] label[data-checked] {
+  max-width: 100%;
+  white-space: normal;
+  align-items: flex-start;
+}
+
+.root [data-lp-part="form"] label[data-checked] > span[aria-hidden="true"] {
+  margin-top: 3px;
+}
+
+@media (max-width: 1023px) {
+  .root [data-lp-part="form"] form {
+    padding: 40px;
+  }
+}
+
+@media (max-width: 767px) {
+  .root [data-lp-part="form"] form {
+    padding: 28px 18px;
+  }
+}

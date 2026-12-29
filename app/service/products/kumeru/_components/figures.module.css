@@ -1,0 +1,61 @@
+/* 図（figures.tsx）のスタイル */
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.a { fill: var(--fig-a); }
+.b { fill: var(--fig-b); }
+.c { fill: var(--lx-primary); }
+.h { fill: var(--deco-apricot); }
+.ink { fill: var(--lx-ink); }
+.empty { fill: var(--fig-empty); }
+.tag { fill: #ffffff; stroke: var(--lx-ink); stroke-width: 1.5; }
+.hair { fill: none; stroke: var(--fig-b); stroke-width: 1.5; }
+.ring { fill: none; stroke: var(--lx-ink); stroke-width: 2.5; }
+.lens { fill: rgba(255, 255, 255, 0.86); stroke: var(--lx-ink); stroke-width: 5; }
+.lensHandle { stroke: var(--lx-ink); stroke-width: 9; stroke-linecap: round; }
+.lineInk { fill: none; stroke: var(--lx-ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.t, .tInk, .tOn { font-size: 17px; font-weight: 700; }
+.t, .tInk { fill: var(--lx-ink); }
+.tOn { fill: #ffffff; }
+.big { fill: var(--lx-ink); font-size: 36px; font-weight: 700; }
+
+@media (max-width: 767px) {
+  .pair .t, .pair .tInk, .pair .tOn { font-size: 20px; }
+}
+
+/* ===== 悩み → 応え ===== */
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.before,
+.after {
+  padding: 8px;
+  border-radius: 12px;
+}
+
+.before { background: #eceff1; --fig-a: #dfe5e8; --fig-b: #c3ced4; --fig-empty: #dde3e6; }
+.after { background: var(--lx-soft); --fig-empty: #ffffff; }
+
+.pairArrow { width: 100%; }
+.pairArrow path { fill: none; stroke: var(--lx-ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (min-width: 768px) {
+  .pair { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); gap: 20px; }
+  .before, .after { padding: 24px; }
+}
+
+/* ===== 導入の流れのアイコン ===== */
+
+.flowIcon { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+

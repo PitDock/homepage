@@ -7,6 +7,7 @@ import StoreCta from "./StoreCta";
 import LpImpression from "./LpImpression";
 import FadeIn from "./FadeIn";
 import {
+  FaqContact,
   FaqList,
   LpHeader,
   StickyBarSpacer,
@@ -316,6 +317,7 @@ export default function VariantB({ isoWeek, variant }: Props) {
             </div>
             <div className={s.fadeIn}>
               <FaqList />
+              <FaqContact />
             </div>
           </div>
         </section>

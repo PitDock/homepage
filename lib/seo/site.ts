@@ -1,5 +1,5 @@
 /** 本番サイトの正規 URL（環境変数で上書き可能） */
-const PRODUCTION_URL = "https://www.pit-dock.com";
+export const PRODUCTION_URL = "https://www.pit-dock.com";
 
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||

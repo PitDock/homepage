@@ -12,6 +12,7 @@ import {
   THIRD_PARTY_STATEMENT,
 } from "./copy";
 import { GENTLE_DIARY_FAQS } from "../../../../../lib/seo/gentle-diary-faqs";
+import { GENTLE_DIARY_CONTACT_URL } from "../../contact-links";
 import s from "../page.module.css";
 import StoreCta from "./StoreCta";
 
@@ -70,6 +71,7 @@ export function ProductFooter() {
         { href: COMPANY_PATH, label: "会社概要" },
         { href: PRIVACY_PATH, label: "プライバシーポリシー" },
         { href: TERMS_PATH, label: "利用規約" },
+        { href: GENTLE_DIARY_CONTACT_URL, label: "お問い合わせ" },
       ]}
     />
   );
@@ -305,6 +307,19 @@ function FaqAnswer({ index }: { index: number }) {
     default:
       return null;
   }
+}
+
+/** FAQ の直後に置くお問い合わせボタン（A/B共通。片方だけに置くとABテストの交絡要因になる） */
+export function FaqContact() {
+  return (
+    <div className={s.faqContact}>
+      <p>お気軽にお問い合わせください。</p>
+      <a href={GENTLE_DIARY_CONTACT_URL} target="_blank" rel="noopener noreferrer" className={s.contactBtn}>
+        お問い合わせ
+        <span className={s.srOnly}>（新しいタブで開きます）</span>
+      </a>
+    </div>
+  );
 }
 
 /** 初期状態は全問閉。<details> なので回答テキストは閉じていても DOM に存在する */

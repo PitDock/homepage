@@ -1,61 +1,1012 @@
-/* 自社プロダクト一覧（docs/subpages-design-spec.md §8.3） */
-.productList {
-  display: flex;
-  flex-direction: column;
+/* プロダクト一覧（design-spec.md §25） */
+
+/* 早見表 */
+
+.indexNav {
+  width: 100%;
+}
+
+.index {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 20px;
+  margin-top: 48px;
 }
 
-/* 要素セレクタ併記で sub.module.css の .card より優先 */
-li.productCard {
-  flex-direction: row;
-  gap: 40px;
+.indexLink {
+  display: grid;
+  grid-template-columns: 48px 1fr 20px;
+  column-gap: 16px;
+  align-items: center;
+  height: 100%;
   padding: 20px;
+  border: 1px solid var(--brand-dock-blue);
+  background: var(--brand-white);
+  transition: background-color 0.2s;
 }
 
-.productThumb {
-  position: relative;
-  flex-shrink: 0;
-  width: 360px;
-  aspect-ratio: 16 / 10;
-  background: var(--brand-tint);
-  overflow: hidden;
+.indexLink:hover {
+  background: var(--brand-white-hover);
 }
 
-.productThumb img {
+.indexIcon {
+  width: 48px;
+  height: 48px;
   object-fit: contain;
 }
 
-.productBody {
-  flex: 1;
+.indexText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
+}
+
+.indexPoint {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.indexName {
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--brand-pit-blue);
+}
+
+.arrowDown {
+  width: 20px;
+  height: 20px;
+  color: var(--brand-pit-blue);
+}
+
+/* 一覧: 面の色と構成はプロダクトごとに変える。共通は .kind .claim .desc .cta .spec だけ */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 80px;
+}
+
+.product {
+  position: relative;
+  overflow: hidden;
+}
+
+/* width / height 属性（CLS 対策）の高さを打ち消し、幅の指定に比率を合わせる */
+.product img {
+  height: auto;
+}
+
+/* sub.module.css の .page [id] に 24px 足す（要素セレクタ併記で優先） */
+.root li.product {
+  scroll-margin-top: calc(var(--header-height) + 24px);
+}
+
+section.reason {
+  padding-top: 0;
+}
+
+.indexPoint,
+.claim {
+  word-break: auto-phrase;
+}
+
+.kind {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.claim {
+  margin-top: 8px;
+  font-size: 32px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+.desc {
+  line-height: 1.9;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.cta {
+  display: inline-flex;
+  flex: 0 1 300px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px 24px;
+  background: var(--c);
+  color: var(--ct, #fff);
+  font-weight: 700;
+  line-height: 1.75;
+  transition: background-color 0.2s;
+}
+
+.cta svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+/* クリック範囲を面全体に広げる。.cta 自身に position を付けると効かなくなる */
+.cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* 専用フォームへのボタン。面全体に広げた .cta のクリック範囲より手前に出す */
+.contact {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 23px;
+  border: 1px solid var(--cl, var(--c));
+  color: var(--cl, var(--c));
+  font-weight: 700;
+  line-height: 1.75;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.contact:hover {
+  background: var(--clh);
+}
+
+.spec {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.spec dt {
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+/* Kumeru */
+
+.kumeru {
+  --c: #1F5E7A;
+  --clh: #EDF4F7;
+  --ch: #0D3447;
+  --kp: #1F5E7A;
+  --ki: #0D3447;
+  padding: 56px 64px 40px;
+  border: 1px solid var(--brand-dock-blue);
+  background: #fff;
+}
+
+.kHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.kLogo img {
+  width: 300px;
+}
+
+.kLead {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  margin-top: 36px;
+}
+
+.kFigure {
+  margin-top: 48px;
+  padding: 40px;
+  background: #EDF4F7;
+  color: var(--ki);
+}
+
+.kumeru .spec {
+  margin-top: 24px;
+}
+
+.kumeru .spec dt {
+  color: var(--kp);
+}
+
+.fd {
+  max-width: 880px;
+  margin: 0 auto;
+  word-break: keep-all;
+}
+
+.fdLabel {
+  margin-bottom: 12px;
+  font-size: 17px;
+  line-height: 1.6;
+  font-weight: 700;
+  text-align: center;
+}
+
+.fdPeople,
+.fdOuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.fdPeople li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 80px;
+  margin-bottom: 42px;
+  padding: 8px;
+  border: 2px solid var(--kp);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+.fdPeople small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.fdIcon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: var(--kp);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.fdPeople li::after,
+.fdOuts li::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  height: 28px;
+  margin-left: -6px;
+  background:
+    conic-gradient(from -34deg at 50% 100%, var(--kp) 68deg, transparent 0) bottom / 12px 9px no-repeat,
+    radial-gradient(circle, var(--kp) 2px, transparent 2.4px) top / 4px 8px repeat-y;
+}
+
+.fdPeople li::after {
+  top: calc(100% + 8px);
+}
+
+.fdCore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  padding: 26px;
+  border-radius: 12px;
+  background: var(--kp);
+  color: #fff;
+}
+
+.fdCore img {
+  width: 190px;
+  flex-shrink: 0;
+}
+
+.fdCore p {
+  font-size: 19px;
+  line-height: 1.6;
+  font-weight: 700;
+}
+
+.fdOuts {
+  margin-top: 42px;
+}
+
+.fdOuts li {
+  position: relative;
+  padding: 18px 8px 20px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2B7A9B, var(--ki));
+  color: #fff;
+  text-align: center;
+}
+
+.fdOuts li::before {
+  bottom: calc(100% + 7px);
+}
+
+.fdOuts p {
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+.fdOuts span {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Duosub */
+
+.duosub {
+  --c: #3DDC5F;
+  --cl: #fff;
+  --clh: rgba(255, 255, 255, 0.14);
+  --ch: #6BE884;
+  --ct: #0F120F;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: #0F120F;
+  color: #fff;
+}
+
+.dText {
+  padding: 64px 0 56px 64px;
+}
+
+.dLogo img {
+  width: 260px;
+  margin-left: -6px;
+}
+
+.duosub .kind {
+  margin-top: 24px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.duosub .claim {
+  font-size: 30px;
+}
+
+.merits {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  margin-top: 28px;
 }
 
-.productSubtitle {
-  font-size: 16px;
-  line-height: 1.6;
+.merits li {
+  position: relative;
+  padding-left: 30px;
+  line-height: 1.7;
+}
+
+.merits li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.45em;
+  width: 15px;
+  height: 8px;
+  border: solid var(--c);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+.duosub .spec,
+.gentle .spec {
+  margin-top: 24px;
+}
+
+.duosub .spec dt {
+  color: var(--c);
+}
+
+.duosub .tags,
+.gentle .tags {
+  margin-top: 20px;
+}
+
+.duosub .tag {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.dVisual {
+  position: relative;
+  min-height: 620px;
+}
+
+.dPhone {
+  position: absolute;
+  right: 64px;
+  top: 36px;
+  width: 316px;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dPhone img {
+  width: 100%;
+}
+
+/* 字幕の行を指す引き出し線（top は画像の高さに対する割合。LP の「画面の見方」と同じ位置） */
+.dNote {
+  position: absolute;
+  right: calc(100% - 22px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1;
   font-weight: 700;
-  color: var(--brand-ink);
+  white-space: nowrap;
+  transform: translateY(-50%);
 }
 
-.productDesc {
-  white-space: pre-line;
+.dNote::after {
+  content: "";
+  width: 44px;
+  height: 2px;
+  background: var(--c);
 }
 
-.productActions {
-  margin-top: auto;
-  padding-top: 8px;
+.dEn {
+  top: 39.6%;
+}
+
+.dJa {
+  top: 44.6%;
+}
+
+/* Gentle Diary */
+
+.gentle {
+  --c: #1F6F79;
+  --cl: #16535B;
+  --clh: rgba(255, 255, 255, 0.5);
+  --ch: #16535B;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: #CFE3E1;
+}
+
+.gVisual {
+  position: relative;
+  min-height: 640px;
+}
+
+.gentlePhone {
+  position: absolute;
+  left: 170px;
+  top: 56px;
+  width: 320px;
+  border: 8px solid #16232A;
+  border-radius: 38px;
+  overflow: hidden;
+  background: #16232A;
+}
+
+.gentlePhone img {
+  width: 100%;
+  border-radius: 30px;
+}
+
+.gentleCard {
+  position: absolute;
+  left: 32px;
+  bottom: 56px;
+  width: 440px;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.gentleCard::before {
+  content: "";
+  position: absolute;
+  inset: 7.3% 3.6% 6.2%;
+  border: 2px solid #1F6F79;
+  border-radius: 14px;
+  z-index: 1;
+}
+
+.gentleCard img {
+  width: 100%;
+  clip-path: inset(7.3% 3.6% 6.2% 3.6% round 14px);
+}
+
+.gText {
+  align-self: center;
+  padding: 56px 56px 56px 24px;
+}
+
+.gLogo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 36px;
+  line-height: 1.3;
+  color: #16535B;
+}
+
+.gLogo img {
+  width: 104px;
+  flex-shrink: 0;
+}
+
+.gentle .kind {
+  margin-top: 20px;
+}
+
+.gentle .claim {
+  font-size: 30px;
+}
+
+.gentle .desc {
+  margin-top: 20px;
+}
+
+.gentle .spec dt {
+  color: #16535B;
+}
+
+.gentle .tag {
+  background: rgba(255, 255, 255, 0.6);
+  color: #16535B;
+}
+
+@media (hover: hover) {
+  .product:hover:not(:has(.contact:hover)) .cta {
+    background: var(--ch);
+  }
+
+  .product:hover:not(:has(.contact:hover)) .cta svg {
+    transform: translateX(6px);
+  }
+
+  .product:hover .dPhone,
+  .product:hover .gentleCard {
+    transform: translateY(-8px);
+  }
+}
+
+/* フォーカス枠は面全体に出す */
+.product:has(.cta:focus-visible) {
+  overflow: visible;
+  outline: 3px solid var(--brand-pit-blue);
+  outline-offset: 4px;
+}
+
+@media (max-width: 1199px) {
+  /* 列が狭くても2つのボタンを横に並べる */
+  .actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .cta {
+    gap: 8px;
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+
+  .contact {
+    padding-inline: 13px;
+    font-size: 14px;
+  }
+
+  .kumeru {
+    padding: 48px 40px 32px;
+  }
+
+  .kLead {
+    gap: 40px;
+  }
+
+  .claim,
+  .duosub .claim,
+  .gentle .claim {
+    font-size: 26px;
+  }
+
+  .dText {
+    padding: 48px 0 48px 40px;
+  }
+
+  .dPhone {
+    right: 32px;
+    width: 300px;
+  }
+
+  .dNote::after {
+    width: 28px;
+  }
+
+  .gentlePhone {
+    left: 120px;
+    width: 290px;
+  }
+
+  .gentleCard {
+    left: 16px;
+    bottom: 120px;
+    width: 400px;
+  }
+
+  .gText {
+    padding: 40px 32px 40px 16px;
+  }
+
+  .gLogo {
+    font-size: 30px;
+  }
+
+  .gLogo img {
+    width: 84px;
+  }
 }
 
 @media (max-width: 1023px) {
-  li.productCard {
-    flex-direction: column;
+  .actions {
+    gap: 12px;
+  }
+
+  .cta {
+    gap: 16px;
+    padding-inline: 24px;
+    font-size: inherit;
+  }
+
+  .contact {
+    padding-inline: 23px;
+    font-size: inherit;
+  }
+
+  .index {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .indexLink {
+    padding: 14px 16px;
+  }
+
+  .kLead {
+    grid-template-columns: 1fr;
     gap: 20px;
   }
 
-  .productThumb {
+  .kFigure {
+    padding: 32px 24px;
+  }
+
+  .fdPeople,
+  .fdOuts {
+    gap: 12px;
+  }
+
+  .fdPeople li {
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .fdIcon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .fdCore {
+    gap: 24px;
+  }
+
+  .fdCore img {
+    width: 150px;
+  }
+
+  .fdCore p,
+  .fdOuts p {
+    font-size: 16px;
+  }
+
+  .fdOuts span {
+    font-size: 13px;
+  }
+
+  .duosub,
+  .gentle {
+    grid-template-columns: 1fr;
+  }
+
+  .dText {
+    padding: 48px 40px 0;
+  }
+
+  .dVisual {
+    min-height: 0;
+    height: 460px;
+    max-width: 520px;
     width: 100%;
+    margin: 0 auto;
+  }
+
+  .dPhone {
+    top: 40px;
+    right: 60px;
+  }
+
+  .gText {
+    order: -1;
+    padding: 48px 40px 0;
+  }
+
+  .gVisual {
+    min-height: 0;
+    height: 480px;
+    max-width: 520px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .gentleCard {
+    bottom: 56px;
+  }
+
+  .gentlePhone {
+    left: auto;
+    right: 16px;
+    top: 40px;
+    width: 290px;
+  }
+}
+
+@media (max-width: 767px) {
+  .index {
+    margin-top: 32px;
+  }
+
+  .indexLink {
+    grid-template-columns: 40px 1fr 18px;
+    column-gap: 14px;
+  }
+
+  .indexIcon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .indexName {
+    font-size: 16px;
+  }
+
+  .indexPoint {
+    font-size: 13px;
+  }
+
+  .list {
+    gap: 40px;
+  }
+
+  .kind {
+    font-size: 14px;
+  }
+
+  .claim,
+  .duosub .claim,
+  .gentle .claim {
+    font-size: 20px;
+  }
+
+  .actions {
+    flex-direction: column;
+    margin-top: 24px;
+  }
+
+  .cta {
+    flex: none;
+    gap: 12px;
+    padding: 17px 20px;
+  }
+
+  .contact {
+    padding-block: 13px;
+  }
+
+  .spec {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .kumeru {
+    padding: 28px 20px 24px;
+  }
+
+  .kHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .kLogo img {
+    width: 210px;
+  }
+
+  .kLead {
+    margin-top: 20px;
+    gap: 14px;
+  }
+
+  .kFigure {
+    margin: 28px -20px 0;
+    padding: 24px 12px;
+  }
+
+  .fdLabel {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  .fdPeople,
+  .fdOuts {
+    gap: 6px;
+  }
+
+  .fdPeople li {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .fdPeople small {
+    font-size: 11px;
+  }
+
+  .fdCore {
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 10px;
+    text-align: center;
+  }
+
+  .fdOuts li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 8px 4px;
+  }
+
+  .fdOuts p {
+    font-size: 13px;
+  }
+
+  .fdOuts span {
+    display: none;
+  }
+
+  .dText,
+  .gText {
+    padding: 32px 20px 0;
+  }
+
+  .dLogo img {
+    width: 190px;
+  }
+
+  .duosub .kind {
+    margin-top: 16px;
+  }
+
+  .merits {
+    margin-top: 18px;
+    gap: 8px;
+  }
+
+  .dVisual {
+    height: 360px;
+  }
+
+  .dPhone {
+    top: 32px;
+    right: 20px;
+    width: 206px;
+  }
+
+  .dNote {
+    right: calc(100% - 14px);
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .dNote::after {
+    width: 16px;
+  }
+
+  .gLogo {
+    font-size: 25px;
+    gap: 12px;
+  }
+
+  .gLogo img {
+    width: 64px;
+  }
+
+  .gentle .kind {
+    margin-top: 14px;
+  }
+
+  .gentle .desc {
+    margin-top: 14px;
+  }
+
+  .gVisual {
+    height: 340px;
+  }
+
+  .gentlePhone {
+    right: 20px;
+    top: 32px;
+    width: 200px;
+    border-width: 6px;
+    border-radius: 28px;
+  }
+
+  .gentlePhone img {
+    border-radius: 22px;
+  }
+
+  .gentleCard {
+    left: 4px;
+    bottom: 20px;
+    width: 270px;
+  }
+}
+
+@media (max-width: 359px) {
+  .root {
+    --section-pad-x: 20px;
+  }
+
+  .cta {
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+
+  .dPhone {
+    right: 4px;
+    width: 180px;
+  }
+
+  .fdOuts li {
+    padding: 8px 2px;
+  }
+
+  .fdOuts p {
+    font-size: 11px;
+  }
+
+  .gentleCard {
+    width: 236px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dPhone,
+  .gentleCard,
+  .cta svg {
+    transition: none;
+  }
+
+  .product:hover .dPhone,
+  .product:hover .gentleCard,
+  .product:hover:not(:has(.contact:hover)) .cta svg {
+    transform: none;
   }
 }
