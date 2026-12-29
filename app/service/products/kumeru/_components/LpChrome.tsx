@@ -3,7 +3,7 @@ import { HeaderFrame } from "./HeaderFrame";
 import lp from "./lp.module.css";
 
 /**
- * 簡易ヘッダー。サービス名ラベルと「提供：PitDock株式会社」のクレジット、お問い合わせボタンだけ。
+ * 簡易ヘッダー。サービス名ラベルとお問い合わせボタンだけ。提供元の表記はフッターに置く。
  * overHero のときは、ファーストビューの上にあるあいだ背景を透明にする。
  * PitDockのロゴ画像は使わない（Kumeru のロゴを出す）。ナビ・ハンバーガーは置かない。
  */
@@ -31,9 +31,6 @@ export function LpHeader({ overHero }: { overHero?: boolean }) {
               className={`${lp.brandLogo} ${lp.brandLogoWhite}`}
             />
           )}
-          <a href="/" className={lp.credit} aria-label="PitDock株式会社 トップへ">
-            提供：PitDock株式会社
-          </a>
         </div>
         <a href="#form" className={`${lp.btn} ${lp.btnSm}`} data-lp-part="header-cta" data-lp-cta="header">
           {CTA_LABEL}
@@ -48,7 +45,9 @@ export function LpFooter() {
   return (
     <footer className={lp.footer} data-lp-part="footer">
       <div className={lp.footerInner}>
-        <p className={lp.footerName}>提供：PitDock株式会社</p>
+        <p className={lp.footerName}>
+          <a href="/">提供：PitDock株式会社</a>
+        </p>
         <ul className={lp.footerLinks} role="list">
           <li>
             <a href="/company-info">会社概要</a>

@@ -40,7 +40,7 @@ export default function LpPage({ access }: { access: Exclude<LpAccess, "off"> })
       <PricingSection showMarks={showMarks} />
 
       <FormSection>
-        <LpSectionHeading>お問い合わせ</LpSectionHeading>
+        <LpSectionHeading>お問い合わせ・資料請求</LpSectionHeading>
         <p className={lp.formLead}>
           お気軽にお問い合わせください。
         </p>

@@ -72,7 +72,7 @@
   transform: translateY(0);
 }
 
-/* ===== ヘッダー（ロゴ画像は使わない。サービス名ラベル + 提供元のクレジット） ===== */
+/* ===== ヘッダー（ロゴ画像は使わない。サービス名ラベルだけ） ===== */
 
 .header {
   position: fixed;
@@ -111,18 +111,6 @@
   white-space: nowrap;
 }
 
-.credit {
-  color: var(--lx-header-sub);
-  font-size: 11px;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-.credit:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 @media (min-width: 768px) {
   .brand {
     flex-direction: row;
@@ -132,10 +120,6 @@
 
   .brandLabel {
     font-size: 17px;
-  }
-
-  .credit {
-    font-size: 12px;
   }
 }
 
@@ -1399,6 +1383,15 @@
   font-family: var(--lx-font-head);
   font-size: 15px;
   font-weight: 700;
+}
+
+.footerName a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footerName a:hover {
+  text-decoration: none;
 }
 
 .footerLinks {

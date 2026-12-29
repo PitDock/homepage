@@ -3,7 +3,7 @@ import { content } from "../_data/content";
 import lp from "./lp.module.css";
 
 /**
- * 簡易ヘッダー。サービス名ラベルと「提供：PitDock株式会社」のクレジット、相談ボタンだけ。
+ * 簡易ヘッダー。サービス名ラベルと相談ボタンだけ。提供元の表記はフッターに置く。
  * PitDockのロゴ画像は使わない。ナビ・ハンバーガーは置かない。
  */
 export function LpHeader({ formHref }: { formHref: string }) {
@@ -14,9 +14,6 @@ export function LpHeader({ formHref }: { formHref: string }) {
           <span className={lp.brandLabel} data-lp-part="header-label">
             {content.brand.label}
           </span>
-          <a href="/" className={lp.credit} aria-label="PitDock株式会社 トップへ">
-            提供：PitDock株式会社
-          </a>
         </div>
         <a href={formHref} className={`${lp.btn} ${lp.btnSm}`} data-lp-part="header-cta" data-lp-cta="header">
           <span className={lp.pcOnly}>無料で相談する</span>
@@ -32,7 +29,9 @@ export function LpFooter() {
   return (
     <footer className={lp.footer} data-lp-part="footer" data-dark="true">
       <div className={lp.footerInner}>
-        <p className={lp.footerName}>提供：PitDock株式会社</p>
+        <p className={lp.footerName}>
+          <a href="/">提供：PitDock株式会社</a>
+        </p>
         <ul className={lp.footerLinks} role="list">
           <li>
             <a href="/company-info">会社概要</a>

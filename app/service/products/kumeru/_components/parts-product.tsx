@@ -95,7 +95,7 @@ export function ScenesSection({ scenes }: { scenes: LpScenes }) {
           </div>
         ))}
       </dl>
-      <p className={lp.note}>{scenes.note}</p>
+      <p className={`${lp.note} ${lp.scenesNote}`}>{scenes.note}</p>
     </Section>
   );
 }
