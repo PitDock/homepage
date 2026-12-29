@@ -7,7 +7,6 @@ import { DuosubItem, GentleDiaryItem, KumeruItem, ProductIndex } from "./Product
 import ps from "./products.module.css";
 
 const CONTACT_URL = "/contact";
-const PRODUCT_CONTACT_URL = "https://forms.gle/9EPiyGuYy5HdvDVZ8";
 
 export default function ProductsPage() {
   return (
@@ -21,7 +20,6 @@ export default function ProductsPage() {
           ]}
           en={["Our", "Products."]}
           title="プロダクト"
-          lead="PitDockが開発・運営するプロダクトを、それぞれの強みとあわせてご紹介します。"
         >
           <ProductIndex />
         </PageHero>
@@ -33,11 +31,6 @@ export default function ProductsPage() {
               <DuosubItem />
               <GentleDiaryItem />
             </ul>
-            <p className={ps.ask}>
-              <a href={PRODUCT_CONTACT_URL} target="_blank" rel="noopener noreferrer" className={s.btnOutline}>
-                プロダクトについて問い合わせる
-              </a>
-            </p>
           </div>
         </section>
 

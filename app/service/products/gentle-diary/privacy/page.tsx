@@ -5,6 +5,7 @@ import SubPage from "../../../../components/sub/SubPage";
 import PageHero from "../../../../components/sub/PageHero";
 import s from "../../../../components/sub/sub.module.css";
 import ts from "../../../../components/sub/terms.module.css";
+import { GENTLE_DIARY_CONTACT_URL } from "../../contact-links";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Gentle Diary プライバシーポリシー",
@@ -15,9 +16,6 @@ export const metadata: Metadata = createPageMetadata({
   image: HOME_OG_IMAGE,
   imageAlt: SITE_NAME,
 });
-
-const CONTACT_FORM_URL =
-  "https://docs.google.com/forms/d/e/1FAIpQLSd9TY96vilXIJadOm95aWLbaLY5_E5icg0qsGsmBdJDey6OIw/viewform";
 
 export default function GentleDiaryPrivacyPage() {
   return (
@@ -165,7 +163,7 @@ export default function GentleDiaryPrivacyPage() {
               <p className={ts.plainPara}>
                 本ポリシーに関するお問い合わせは、
                 <a
-                  href={CONTACT_FORM_URL}
+                  href={GENTLE_DIARY_CONTACT_URL}
                   className={ts.privacyLink}
                   target="_blank"
                   rel="noopener noreferrer"

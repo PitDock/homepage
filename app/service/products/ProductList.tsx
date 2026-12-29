@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Fragment } from "react";
 import s from "../../components/sub/sub.module.css";
+import { DUOSUB_CONTACT_URL, GENTLE_DIARY_CONTACT_URL, KUMERU_CONTACT_URL } from "./contact-links";
 import { KumeruFlow } from "./KumeruFlow";
 import ps from "./products.module.css";
 
@@ -27,15 +28,26 @@ function Tags({ items }: { items: string[] }) {
   );
 }
 
-/** 1件に1つだけ置くリンク。クリック範囲は CSS で面全体に広げる */
-function DetailLink({ href, name }: { href: string; name: string }) {
+/** LPへのリンク（クリック範囲は CSS で面全体に広げる）と、専用フォームへのリンク */
+function Actions({ href, name, contactHref }: { href: string; name: string; contactHref: string }) {
+  const external = contactHref.startsWith("http");
   return (
-    <a className={ps.cta} href={href}>
-      {name}を詳しく見る
-      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-        <path d="M2 10h15M11 4l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" />
-      </svg>
-    </a>
+    <div className={ps.actions}>
+      <a className={ps.cta} href={href}>
+        {name}を詳しく見る
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M2 10h15M11 4l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      </a>
+      <a
+        className={ps.contact}
+        href={contactHref}
+        aria-label={`${name}のお問い合わせ${external ? "（新しいタブで開きます）" : ""}`}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      >
+        お問い合わせ
+      </a>
+    </div>
   );
 }
 
@@ -70,7 +82,7 @@ export function ProductIndex() {
             {/* eslint-disable-next-line @next/next/no-img-element -- SVGをそのまま出す（最適化不要） */}
             <img className={ps.indexIcon} src="/brand/kumeru/kumeru-symbol.svg" alt="" width={48} height={48} />
             <span className={ps.indexText}>
-              <span className={ps.indexPoint}>どんなに複雑なルールも設定できる</span>
+              <span className={ps.indexPoint}>どんなに複雑なシフトも自動で作成</span>
               <span className={ps.indexName}>Kumeru</span>
             </span>
             <ArrowDown />
@@ -124,9 +136,9 @@ export function KumeruItem() {
         </div>
         <div>
           <p className={ps.desc}>
-            「新人はベテランと組む」のような、現場ならではの細かい条件まで設定できます。かゆいところに手が届く、シフト自動作成サービスです。
+            「必ず有資格者がいるようにする」「新人はベテランと組む」のような、現場ならではの細かい条件まで設定できます。かゆいところに手が届く、シフト自動作成サービスです。
           </p>
-          <DetailLink href="/service/products/kumeru" name="Kumeru" />
+          <Actions href="/service/products/kumeru" name="Kumeru" contactHref={KUMERU_CONTACT_URL} />
         </div>
       </div>
       <div className={ps.kFigure}>
@@ -157,7 +169,7 @@ export function DuosubItem() {
           <li>スマホで英語と日本語の字幕を同時に表示</li>
           <li>YouTubeにも対応。ちょっとした時間に、リアルな英語を学べる</li>
         </ul>
-        <DetailLink href="/service/products/duosub" name="Duosub" />
+        <Actions href="/service/products/duosub" name="Duosub" contactHref={DUOSUB_CONTACT_URL} />
         <Spec label="料金">
           全機能無料（広告あり）。サブスクプランに加入すると、広告なしで全機能が利用できます。
         </Spec>
@@ -220,7 +232,7 @@ export function GentleDiaryItem() {
         <p className={ps.desc}>
           現在地は見せず、1日の行動をおおよその時刻と場所の日記にして、承認した相手にだけ届けます。見せすぎないから、ちょうどいい距離でつながれます。
         </p>
-        <DetailLink href="/service/products/gentle-diary" name="Gentle Diary" />
+        <Actions href="/service/products/gentle-diary" name="Gentle Diary" contactHref={GENTLE_DIARY_CONTACT_URL} />
         <Spec label="料金">すべての機能を無料で使えます（アプリ内に広告が表示されます）</Spec>
         <Tags items={["iOS / Android", "位置情報共有", "見守り", "プライバシー重視"]} />
       </div>

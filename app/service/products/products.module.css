@@ -83,11 +83,6 @@
   scroll-margin-top: calc(var(--header-height) + 24px);
 }
 
-.ask {
-  margin-top: 80px;
-  text-align: center;
-}
-
 section.reason {
   padding-top: 0;
 }
@@ -113,13 +108,19 @@ section.reason {
   line-height: 1.9;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
 .cta {
   display: inline-flex;
+  flex: 0 1 300px;
   align-items: center;
   justify-content: space-between;
-  gap: 40px;
-  min-width: 320px;
-  margin-top: 32px;
+  gap: 16px;
   padding: 17px 24px;
   background: var(--c);
   color: var(--ct, #fff);
@@ -143,6 +144,26 @@ section.reason {
   z-index: 1;
 }
 
+/* 専用フォームへのボタン。面全体に広げた .cta のクリック範囲より手前に出す */
+.contact {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 23px;
+  border: 1px solid var(--cl, var(--c));
+  color: var(--cl, var(--c));
+  font-weight: 700;
+  line-height: 1.75;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.contact:hover {
+  background: var(--clh);
+}
+
 .spec {
   display: flex;
   gap: 16px;
@@ -159,6 +180,7 @@ section.reason {
 
 .kumeru {
   --c: #1F5E7A;
+  --clh: #EDF4F7;
   --ch: #0D3447;
   --kp: #1F5E7A;
   --ki: #0D3447;
@@ -327,6 +349,8 @@ section.reason {
 
 .duosub {
   --c: #3DDC5F;
+  --cl: #fff;
+  --clh: rgba(255, 255, 255, 0.14);
   --ch: #6BE884;
   --ct: #0F120F;
   display: grid;
@@ -447,6 +471,8 @@ section.reason {
 
 .gentle {
   --c: #1F6F79;
+  --cl: #16535B;
+  --clh: rgba(255, 255, 255, 0.5);
   --ch: #16535B;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -537,11 +563,11 @@ section.reason {
 }
 
 @media (hover: hover) {
-  .product:hover .cta {
+  .product:hover:not(:has(.contact:hover)) .cta {
     background: var(--ch);
   }
 
-  .product:hover .cta svg {
+  .product:hover:not(:has(.contact:hover)) .cta svg {
     transform: translateX(6px);
   }
 
@@ -559,6 +585,23 @@ section.reason {
 }
 
 @media (max-width: 1199px) {
+  /* 列が狭くても2つのボタンを横に並べる */
+  .actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .cta {
+    gap: 8px;
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+
+  .contact {
+    padding-inline: 13px;
+    font-size: 14px;
+  }
+
   .kumeru {
     padding: 48px 40px 32px;
   }
@@ -611,6 +654,21 @@ section.reason {
 }
 
 @media (max-width: 1023px) {
+  .actions {
+    gap: 12px;
+  }
+
+  .cta {
+    gap: 16px;
+    padding-inline: 24px;
+    font-size: inherit;
+  }
+
+  .contact {
+    padding-inline: 23px;
+    font-size: inherit;
+  }
+
   .index {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -735,10 +793,6 @@ section.reason {
     gap: 40px;
   }
 
-  .ask {
-    margin-top: 48px;
-  }
-
   .kind {
     font-size: 14px;
   }
@@ -749,12 +803,19 @@ section.reason {
     font-size: 20px;
   }
 
-  .cta {
-    width: 100%;
-    min-width: 0;
+  .actions {
+    flex-direction: column;
     margin-top: 24px;
+  }
+
+  .cta {
+    flex: none;
     gap: 12px;
     padding: 17px 20px;
+  }
+
+  .contact {
+    padding-block: 13px;
   }
 
   .spec {
@@ -913,10 +974,6 @@ section.reason {
     --section-pad-x: 20px;
   }
 
-  .ask a {
-    padding-inline: 16px;
-  }
-
   .cta {
     padding-inline: 14px;
     font-size: 14px;
@@ -949,7 +1006,7 @@ section.reason {
 
   .product:hover .dPhone,
   .product:hover .gentleCard,
-  .product:hover .cta svg {
+  .product:hover:not(:has(.contact:hover)) .cta svg {
     transform: none;
   }
 }
